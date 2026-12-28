@@ -1,0 +1,65 @@
+---
+import { getImage } from 'astro:assets';
+import { photo } from '../lib/photos';
+import { site, SITE_URL, pages, offices, type PageKey } from '../data/site';
+interface Props { page: PageKey; preview?: boolean; bodyClass?: string; themeColor?: string; }
+const { page, preview = false, bodyClass, themeColor = '#225781' } = Astro.props;
+const p = pages[page];
+const url = p.path ? `${SITE_URL}/${p.path}` : `${SITE_URL}/`;
+const og = await getImage({ src: photo('trucks'), width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 78 });
+const abs = (s: string) => new URL(s, SITE_URL).href;
+const addr = (o: (typeof offices)[number]) => ({ '@type': 'PostalAddress', streetAddress: o.street, addressLocality: o.city, addressRegion: o.region, postalCode: o.postal, addressCountry: 'CA' });
+const ld = { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: `${SITE_URL}/`, logo: abs('/apple-touch-icon.png'), description: pages.home.description,
+  address: addr(offices[0]!), location: offices.map((o) => ({ '@type': 'Place', name: `${site.name} ${o.name}`, address: addr(o) })) };
+---
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{p.title}</title>
+    <meta name="description" content={p.description} />
+    <link rel="canonical" href={url} />
+    {preview && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="google-site-verification" content={site.googleVerification} />
+    <meta name="theme-color" content={themeColor} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={p.title} />
+    <meta property="og:description" content={p.description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={abs(og.src)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>
+<style is:global>
+  @layer shared {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; overflow-wrap: break-word; }
+  img, video, svg { max-width: 100%; }
+  img, video { display: block; height: auto; }
+  .pic { display: contents; }
+  .pic source { display: none; }
+  h1, h2, h3, p, ul, ol, dl, dd, figure, address { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  address { font-style: normal; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus, #225781); outline-offset: 3px; }
+  .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: #fff; color: #0e1a22; padding: 12px 18px; }
+  .skip:focus { left: 8px; top: 8px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  }
+</style>

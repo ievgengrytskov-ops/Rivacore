@@ -1,0 +1,70 @@
+---
+import Layout from './Layout.astro';
+import Photo from '../../components/Photo.astro';
+import Video from '../../components/Video.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { home, services } from '../../data/home';
+import { site, needs, type Need } from '../../data/site';
+import { href } from '../../lib/url';
+const pick: { need: Need; photo: 'construction-survey' | 'private-locate' | 'aviation-1' | 'total-station' | 'sage-creek-1' }[] = [{ need: 'survey', photo: 'construction-survey' }, { need: 'locate', photo: 'private-locate' }];
+---
+<Layout page="home">
+  <section class="hero">
+    <div class="w"><h1>{home.h1}</h1></div>
+    <div class="w pick">
+      {pick.map((p) => (
+        <a href={`?need=${p.need}#contact`} data-pick={p.need} class={p.need}>
+          <Photo id={p.photo} sizes="(max-width:760px) 94vw, 640px" eager max={1080} />
+          <span class="lab">{needs[p.need]}<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2.6" /></svg></span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="sec ask" id="contact"><div class="w g">
+    <p class="call">{site.taglineLines.map((l) => <span>{l} </span>)}<span>{site.taglineCta}</span></p>
+    <ContactForm page="Home" />
+  </div></section>
+  <section class="sec"><div class="w lists">
+    {(['survey', 'locate'] as const).map((k) => (
+      <div><h2>{k === 'survey' ? 'Survey' : 'Locate'}</h2>
+        <ul>{services.filter((s) => s.kind === k).map((s) => <li><a href={href('/v5', s.page)}><h3>{s.name}</h3><span aria-hidden="true">→</span></a></li>)}</ul></div>
+    ))}
+  </div></section>
+  <section class="sec who"><div class="w g2">
+    <div><h2>{home.who.title}</h2><div class="prose">{home.who.text.map((t) => <p>{t}</p>)}</div></div>
+    <Photo id="trucks" sizes="(max-width:900px) 94vw, 620px" max={1500} />
+  </div></section>
+  <section class="sec"><div class="w g2 rev"><Video id="home" label="Rivacore video" /><Photo id="winter-field" sizes="(max-width:900px) 94vw, 620px" max={1500} class="wf" /></div></section>
+</Layout>
+<style>
+  .hero { padding: clamp(24px, 3vw, 44px) 0 0; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(20px, 2.4vw, 34px); gap: 0; }
+  .pick a { display: flex; flex-direction: column; text-decoration: none; color: #fff; background: var(--blue); }
+  .pick a.locate { background: var(--dark); }
+  .pick :global(img) { width: 100%; height: clamp(150px, 36vh, 380px); object-fit: cover; }
+  .pick .lab { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: clamp(20px, 2.6vw, 36px); font: 800 clamp(24px, 3vw, 42px)/1.05 'Archivo Variable', sans-serif; font-variation-settings: 'wdth' 112; letter-spacing: -.02em; }
+  .pick a:hover .lab { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; }
+  .pick a[data-on] .lab { box-shadow: inset 0 -10px #fff; }
+  .ask { background: var(--row); scroll-margin-top: 80px; }
+  .g { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; }
+  .call { font: 750 clamp(28px, 3.2vw, 46px)/1.1 'Archivo Variable', sans-serif; font-variation-settings: 'wdth' 112; letter-spacing: -.02em; }
+  .call span { display: block; }
+  .ask :global(input:not([type=hidden]):not(.cf-trap)), .ask :global(textarea) { background: #fff; border: 2px solid #5f7380; }
+  .ask :global(.cf-f span) { font-weight: 650; }
+  .ask :global(.cf-need) { font-weight: 700; color: var(--blue); font-size: 20px; }
+  .ask :global(.cf-send) { min-height: 64px; font-size: 20px; justify-self: stretch; }
+  .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+  .lists h2 { padding-bottom: 14px; border-bottom: 4px solid var(--blue); }
+  .lists div + div h2 { border-color: var(--dark); }
+  .lists li a { display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 72px; padding: 12px 4px; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .lists li a:hover { background: var(--row); }
+  .lists h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 650; line-height: 1.25; font-stretch: normal; }
+  .lists span { font-size: 24px; color: var(--blue); }
+  .who { background: var(--row); }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .g2 h2 { margin-bottom: 18px; }
+  .g2 :global(img), .g2 :global(video) { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+  .g2 :global(.wf) { object-position: 72% 50%; }
+  @media (max-width: 900px) { .g, .g2 { grid-template-columns: 1fr; gap: 28px; } }
+  @media (max-width: 760px) { .lists { grid-template-columns: 1fr; gap: 40px; } .pick { grid-template-columns: 1fr; } .pick :global(img) { height: 21vh; min-height: 130px; } }
+</style>

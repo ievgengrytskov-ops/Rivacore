@@ -1,0 +1,5 @@
+---
+interface Props { fill: string; flip?: boolean }
+const { fill, flip } = Astro.props;
+---
+<svg class="edge" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true" style={flip ? 'transform:scaleX(-1)' : undefined}><path fill={fill} d="M0 34V16l60-6 80 9 110-12 90 8 130-11 120 14 100-9 140 10 90-13 130 12 110-8 100 11 80-10 100 5v18z" /></svg>

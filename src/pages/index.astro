@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/previews/*.jpg', { eager: true });
+const shot = (n: string) => shots[`../assets/previews/${n}.jpg`]?.default;
+const v = [
+  ['Survey Plan', 'Лист геодезического плана. Услуги работают как легенда: наведи на строку, и на плане загорится её знак.'],
+  ['Below Grade', 'Страница спускается сквозь слои грунта. Линии коммуникаций окрашены по стандарту разметки.'],
+  ['Prairie Horizon', 'Полноэкранные фото с общей линией горизонта, крупная антиква, почти нет элементов.'],
+  ['Point Cloud', 'Тёмный вариант. Дрон летит за прокруткой и проявляет рельеф из точек.'],
+  ['Site Ready', 'Практичный. Сразу выбор «I need a survey / I need a locate», форма следом.'],
+];
+---
+<!doctype html><html lang="ru"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" /><title>Rivacore: выбор дизайна</title><meta name="description" content="Временная страница: пять вариантов дизайна сайта Rivacore." /><link rel="icon" href="/favicon.png" /></head>
+<body><main><h1>Rivacore: пять вариантов дизайна</h1><p>В каждом готовы три страницы. Остальные появятся после выбора.</p>
+<ol>{v.map(([n, d], i) => { const k = `v${i + 1}`, a = shot(`${k}-1440`), m = shot(`${k}-390`); return <li>
+  <a class="im" href={`/${k}/`} aria-label={`Открыть вариант ${i + 1}, ${n}`}>{a && <Image src={a} alt={`Главная варианта ${n} на компьютере`} width={900} loading={i ? 'lazy' : 'eager'} />}{m && <Image class="m" src={m} alt={`Главная варианта ${n} на телефоне`} width={300} loading={i ? 'lazy' : 'eager'} />}</a>
+  <div><h2>{i + 1}. {n}</h2><p>{d}</p><p class="ln"><a href={`/${k}/`}>Главная</a><a href={`/${k}/utility-locating`}>Utility Locating</a><a href={`/${k}/projects`}>Projects</a></p></div></li>; })}</ol></main>
+<style>* { box-sizing: border-box; } body { margin: 0; font: 18px/1.55 system-ui, sans-serif; color: #0e2636; background: #fff; } main { max-width: 1240px; margin: 0 auto; padding: 48px 20px 80px; } h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.1; margin: 0 0 8px; } ol { list-style: none; margin: 36px 0 0; padding: 0; } li { display: grid; grid-template-columns: 1.9fr 1fr; gap: 32px; align-items: center; padding: 30px 0; border-top: 1px solid #c4d0d7; } h2 { margin: 0 0 6px; font-size: 26px; } .im { display: grid; grid-template-columns: 3.4fr 1fr; gap: 12px; align-items: start; } .im img { width: 100%; height: auto; display: block; border: 1px solid #c4d0d7; } .ln { display: flex; flex-wrap: wrap; gap: 6px 20px; } .ln a { color: #225781; padding: 6px 0; } @media (max-width: 800px) { li { grid-template-columns: 1fr; gap: 14px; } }</style></body></html>

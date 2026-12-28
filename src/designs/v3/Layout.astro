@@ -1,0 +1,53 @@
+---
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import Base from '../../layouts/Base.astro';
+import Logo from '../../components/Logo.astro';
+import Logos from '../../components/Logos.astro';
+import { flatNav, offices, partners, form, type PageKey } from '../../data/site';
+import { href, contactHref } from '../../lib/url';
+interface Props { page: PageKey; }
+const { page } = Astro.props;
+const b = '/v3';
+---
+<Base page={page} preview themeColor="#0f1d29">
+  <header class="top">
+    <a class="logo" href={href(b, 'home')}><Logo white width={210} /></a>
+    <details class="menu"><summary><span class="o">Menu</span><span class="c">Close</span></summary>
+      <nav aria-label="Main"><ul>{flatNav.map((n) => <li><a href={href(b, n.page)} aria-current={n.page === page ? 'page' : undefined}>{n.label}</a></li>)}<li><a href={contactHref(b, page)} data-close>{form.title}</a></li></ul></nav>
+    </details>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="foot">
+    <ul class="off">{offices.map((o) => <li><h2>{o.name}</h2><address>{o.street},<br />{o.city}, {o.region} {o.postal.replace(' ', '\u00a0')}</address></li>)}</ul>
+    <Logos items={partners} class="pt" />
+  </footer>
+</Base>
+<script>
+  const m = document.querySelector<HTMLDetailsElement>('.menu')!;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary')!.focus(); } });
+  m.querySelector('[data-close]')!.addEventListener('click', () => (m.open = false));
+</script>
+<style is:global>
+  :root { --night: #0f1d29; --snow: #edf1f3; --blue: #225781; --hz: 57; --serif: 'Newsreader Variable', Georgia, serif; }
+  body { background: var(--snow); color: var(--night); font: 400 18px/1.65 'Hanken Grotesk Variable', sans-serif; }
+  .top { position: absolute; inset: 0 0 auto; z-index: 30; display: flex; justify-content: space-between; align-items: center; padding: 26px clamp(20px, 4vw, 64px); color: #fff; --focus: #fff; }
+  .menu summary { list-style: none; cursor: pointer; position: relative; z-index: 3; font: 500 24px/48px var(--serif); padding: 0 6px; } .menu summary::-webkit-details-marker { display: none; }
+  .menu .c, .menu[open] .o { display: none; } .menu[open] .c { display: inline; }
+  .menu nav { position: fixed; inset: 0; z-index: 2; background: var(--night); display: grid; align-content: center; padding: 90px clamp(20px, 8vw, 140px) 30px; overflow: auto; }
+  .menu nav a { display: inline-block; padding: 5px 0; font: 400 clamp(30px, min(7.4vh, 10vw), 72px)/1.12 var(--serif); letter-spacing: -.02em; text-decoration: none; }
+  .menu nav a:hover, .menu [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
+  h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.03em; text-wrap: balance; }
+  h1 { font-size: clamp(54px, 11.2vw, 190px); line-height: .92; } h2 { font-size: clamp(36px, 5vw, 80px); line-height: 1.02; }
+  .col { max-width: 760px; margin: 0 auto; padding: clamp(80px, 13vw, 200px) 22px; }
+  .col.big { font: 400 clamp(23px, 2.3vw, 34px)/1.42 var(--serif); letter-spacing: -.01em; } .col p + p { margin-top: 1em; }
+  .foot { background: var(--night); color: #fff; padding: clamp(60px, 8vw, 120px) clamp(20px, 4vw, 64px) 0; --focus: #fff; }
+  .off { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 34px; } .off h2 { font-size: 25px; letter-spacing: -.01em; margin-bottom: 6px; } .off address { color: #c6d2da; font-size: 17px; }
+  .logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 30px 80px; } .logos img { width: auto; height: auto; max-height: 58px; max-width: 180px; }
+  .pt { background: #fff; margin: 70px calc(-1 * clamp(20px, 4vw, 64px)) 0; padding: 34px 22px; }
+  .btn, .cf-send { display: inline-flex; align-items: center; min-height: 58px; padding: 0 34px; background: #fff; color: var(--night); font: 600 18px/1 'Hanken Grotesk Variable', sans-serif; text-decoration: none; border: 0; border-radius: 40px; }
+  .btn:hover { background: var(--night); color: #fff; } .cf-send { background: var(--blue); color: #fff; } .cf-send:hover { background: var(--night); }
+  .cf input:not([type=hidden]):not(.cf-trap), .cf textarea { border: 0; border-bottom: 1.5px solid var(--night); padding: 10px 2px; }
+  .cf { gap: 28px; } .cf-title { margin-bottom: 10px; } .cf-f span { font-weight: 550; }
+  @media (max-width: 640px) { .logo img { width: 160px; } .col { padding-left: 20px; padding-right: 20px; } }
+</style>

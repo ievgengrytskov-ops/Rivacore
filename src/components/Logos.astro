@@ -1,0 +1,9 @@
+---
+import { Image } from 'astro:assets';
+import { logo } from '../lib/photos';
+interface Props { items: { id: string; alt: string }[]; class?: string; }
+const { items, class: cls } = Astro.props;
+---
+<ul class:list={['logos', cls]}>
+  {items.map((l) => <li><Image src={logo(l.id)} alt={l.alt} width={Math.min(320, logo(l.id).width)} data-photo={l.id} loading="lazy" /></li>)}
+</ul>

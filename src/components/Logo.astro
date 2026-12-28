@@ -1,0 +1,11 @@
+---
+import { Image } from 'astro:assets';
+import word from '../assets/brand/wordmark.png';
+import wordWhite from '../assets/brand/wordmark-white.png';
+import mark from '../assets/brand/mark.png';
+import markWhite from '../assets/brand/mark-white.png';
+interface Props { white?: boolean; kind?: 'word' | 'mark'; width: number; class?: string; decorative?: boolean; }
+const { white = false, kind = 'word', width, class: cls, decorative = false } = Astro.props;
+const src = kind === 'word' ? (white ? wordWhite : word) : white ? markWhite : mark;
+---
+<Image src={src} alt={decorative ? '' : 'Rivacore'} width={width} densities={[1, 2]} class={cls} loading="eager" />

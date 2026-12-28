@@ -1,0 +1,35 @@
+---
+import Layout from './Layout.astro';
+import Photo from '../../components/Photo.astro';
+import CanadaMap from '../../components/CanadaMap.astro';
+import Logos from '../../components/Logos.astro';
+import { projects as p, gallery, clients } from '../../data/projects';
+import type { PhotoId } from '../../data/photos';
+// Rows of the full-width sequence: photos grouped by shape.
+const rows: PhotoId[][] = [['pipeline-sunset'], ['air-canada-park', 'aviation-1', 'graymont'], ['aviation-2'], ['lynn-lake-1', 'nzenman'], ['red-river-locate'], ['mmtp', 'cattails', 'lynn-lake-2'], ['peat-moss'], ['sage-creek-1', 'sage-creek-2'], ['total-station']];
+const by = Object.fromEntries(gallery.map((g) => [g.photo, g]));
+---
+<Layout page="projects">
+  <div class="seq">
+    {rows.map((r, i) => (
+      <div class:list={['rw', `n${r.length}`]}>{r.map((id) => { const g = by[id]!; return (
+        <figure><Photo id={id} sizes={`(max-width:700px) 100vw, ${Math.round(100 / r.length)}vw`} eager={i === 0} />
+          {i === 0 && <h1>{p.h1}</h1>}
+          <figcaption>{g.title && <h2>{g.title}</h2>}{g.notes?.map((n) => <p>{n}</p>)}</figcaption></figure>); })}</div>
+    ))}
+  </div>
+  <section class="map"><CanadaMap /></section>
+  <section class="cl"><h2>{p.clientsTitle}</h2><Logos items={clients} /></section>
+</Layout>
+<style>
+  .rw { display: grid; gap: 6px; margin-bottom: 6px; } .n2 { grid-template-columns: 1fr 1fr; } .n3 { grid-template-columns: repeat(3, 1fr); }
+  figure { position: relative; } figure :global(img) { width: 100%; object-fit: cover; }
+  .n1 :global(img) { max-height: 100vh; min-height: 300px; } .n2 :global(img) { aspect-ratio: 5/4; } .n3 :global(img) { aspect-ratio: 3/4; }
+  .rw:first-child :global(img) { height: 100svh; } .rw:first-child figure::before { content: ''; position: absolute; inset: 0 0 72px; background: linear-gradient(#0f1d2999, transparent 26%, transparent 55%, #0f1d29c0); }
+  h1 { position: absolute; bottom: 96px; left: clamp(20px, 4vw, 64px); color: #fff; }
+  figcaption { padding: 18px clamp(20px, 4vw, 64px) 34px; min-height: 72px; } .n2 figcaption, .n3 figcaption { padding-left: 20px; padding-right: 16px; }
+  figcaption h2 { font-size: clamp(23px, 2vw, 32px); line-height: 1.15; letter-spacing: -.015em; } figcaption p { font-size: 17px; margin-top: 4px; }
+  .map { background: var(--night); padding: clamp(60px, 8vw, 120px) clamp(20px, 12vw, 200px); --map-land: #2c4355; --map-pin: #fff; --map-pin-fill: #225781; --pin: 14px; }
+  .cl { background: #fff; padding: clamp(60px, 7vw, 110px) clamp(20px, 4vw, 64px); text-align: center; } .cl h2 { margin-bottom: 44px; }
+  @media (max-width: 700px) { .n2, .n3 { grid-template-columns: 1fr; } .n3 :global(img) { aspect-ratio: 4/5; } figcaption { min-height: 0; } .rw:first-child :global(img) { height: 78svh; } }
+</style>

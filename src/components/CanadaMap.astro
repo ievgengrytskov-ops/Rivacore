@@ -1,0 +1,17 @@
+---
+import map from '../assets/brand/canada.webp';
+import { pins } from '../data/projects';
+interface Props { class?: string; }
+---
+<div class:list={['cmap', Astro.props.class]} role="img" aria-label={`Map of Canada with ${pins.length} Rivacore markers`} data-photo="canada">
+  <div class="cmap-in"><div class="cmap-land" style={`-webkit-mask-image:url(${map.src});mask-image:url(${map.src})`}></div>
+  {pins.map(([x, y]) => <span class="cmap-pin" style={`left:${x * 100}%;top:${y * 100}%`}></span>)}</div>
+</div>
+<style is:global>
+  @layer shared {
+  .cmap { position: relative; aspect-ratio: 1029 / 996; overflow: clip; }
+  .cmap-in { position: absolute; left: 0; top: 0; height: 100%; width: 136.05%; pointer-events: none; } /* the source image has an empty right quarter */
+  .cmap-land { position: absolute; inset: 0; background: var(--map-land, #c9d3d8); mask-size: 100% 100%; -webkit-mask-size: 100% 100%; }
+  .cmap-pin { position: absolute; width: var(--pin, 12px); height: var(--pin, 12px); translate: -50% -50%; border-radius: 50%; border: 3px solid var(--map-pin, #225781); background: var(--map-pin-fill, #fff); }
+  }
+</style>

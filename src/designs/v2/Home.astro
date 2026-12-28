@@ -1,0 +1,59 @@
+---
+import Layout from './Layout.astro';
+import Mains from './Mains.astro';
+import Edge from './Edge.astro';
+import Photo from '../../components/Photo.astro';
+import Video from '../../components/Video.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { home, services } from '../../data/home';
+import { legend } from '../../data/locating';
+import { site, form } from '../../data/site';
+import { href } from '../../lib/url';
+const five = ['electric', 'gas', 'comms', 'water', 'sewer'].map((id) => legend.find((l) => l.id === id)!);
+const layers = [{ id: 'surface', label: 'Surface' }, { id: 'who', label: home.who.title }, { id: 'services', label: 'Services' }, { id: 'contact', label: form.title }, { id: 'offices', label: 'Offices' }];
+---
+<Layout page="home" layers={layers}>
+  <section class="surface" id="surface">
+    <div class="sky"><h1>{home.h1}</h1><div class="side"><p>{site.taglineLines.map((l) => <span>{l}</span>)}</p><a class="btn" href="#contact">{form.title}</a></div></div>
+    <div class="photo"><Photo id="construction-survey" sizes="(max-width:760px) 130vw, 100vw" eager /></div>
+  </section>
+  <div class="ground">
+    <Mains />
+    <section class="layer topsoil" id="who">
+      <Edge fill="#33261c" />
+      <ul class="tags" aria-label="Utility line colours">{five.map((f, i) => <li class={['e', 'g', 'c', 'wa', 's'][i]}>{f.name}</li>)}</ul>
+      <h2>{home.who.title}</h2>
+      <div class="prose">{home.who.text.map((t) => <p>{t}</p>)}</div>
+    </section>
+    <section class="layer subsoil" id="services">
+      <Edge fill="#4a3627" flip />
+      <h2 class="vh">Services</h2>
+      <ul class="strata">{services.map((s) => <li><a href={href('/v2', s.page)}><h3>{s.name}</h3></a></li>)}</ul>
+      <div class="vid"><Video id="home" label="Rivacore video" /><Photo id="trucks" sizes="(max-width:1080px) 80vw, 36vw" max={1500} /></div>
+    </section>
+    <section class="layer clay" id="contact">
+      <Edge fill="#5d4430" />
+      <p class="call">{site.taglineLines.map((l) => <span>{l} </span>)}<span>{site.taglineCta}</span></p>
+      <div class="cg"><ContactForm page="Home" /><Photo id="winter-field" sizes="(max-width:1080px) 80vw, 30vw" max={1500} class="wf" /></div>
+    </section>
+  </div>
+</Layout>
+<style>
+  .surface { position: relative; color: var(--dark); --focus: #1f1711; }
+  .sky { position: relative; z-index: 2; padding: 112px 0 0 clamp(18px, 4vw, 60px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px 40px; }
+  .sky .side { font-size: clamp(19px, 1.6vw, 24px); line-height: 1.35; font-weight: 600; } .side span { display: block; } .side .btn { margin-top: 16px; background: var(--dark); color: #fff; } .side .btn:hover { background: #fff; color: var(--dark); }
+  .photo { margin-top: max(-22vh, -15vw); } .photo :global(img) { width: 100%; height: clamp(420px, 70vh, 900px); object-fit: cover; object-position: 50% 86%; -webkit-mask-image: linear-gradient(transparent, #000 42%); mask-image: linear-gradient(transparent, #000 42%); }
+  .tags { position: absolute !important; top: 0; left: 0; width: var(--gut); height: 0; }
+  .tags li { position: absolute; top: 22px; font: 700 16px/1 var(--disp); writing-mode: vertical-rl; white-space: nowrap; background: var(--top); padding: 8px 0; z-index: 3; }
+  .tags .e { left: calc(var(--gut) * .16 - 6px); } .tags .g { left: calc(var(--gut) * .32 - 6px); } .tags .c { left: calc(var(--gut) * .48 - 6px); } .tags .wa { left: calc(var(--gut) * .64 - 6px); } .tags .s { left: calc(var(--gut) * .8 - 6px); }
+  #who { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 30px 60px; min-height: 420px; }
+  .strata li { border-top: 3px solid #876a50; } .strata li:last-child { border-bottom: 3px solid #876a50; }
+  .strata a { display: block; padding: clamp(12px, 1.3vw, 22px) 0; text-decoration: none; transition: padding .25s; }
+  .strata a:hover, .strata a:focus-visible { padding-left: 22px; background: #fff; color: var(--dark); }
+  .strata h3 { font: 700 clamp(30px, 4.4vw, 68px)/1 var(--disp); }
+  .vid { margin-top: 70px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px; } .vid :global(img) { width: 100%; } .vid :global(video) { width: 100%; }
+  .call { font: 800 clamp(42px, 6.4vw, 104px)/.95 var(--disp); margin-bottom: 60px; } .call span { display: block; }
+  .cg { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 48px; } .cg :global(.wf) { width: 100%; height: 100%; max-height: 720px; object-fit: cover; object-position: 73% 50%; }
+  @media (max-width: 1080px) { #who, .cg { grid-template-columns: 1fr; } .cg :global(.wf) { max-height: 260px; } }
+  @media (max-width: 760px) { .tags { display: none; } #who { min-height: 0; } .photo { margin-top: -60px; } .photo :global(img) { height: 50vh; } .sky { padding-top: 100px; } }
+</style>

@@ -1,0 +1,47 @@
+---
+import { form as t, needs } from '../data/site';
+interface Props { page: string; heading?: string; }
+const { page, heading = 'h2' } = Astro.props;
+const H = heading as 'h2';
+const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const f = t.fields;
+---
+<form class="cf" action="https://api.web3forms.com/submit" method="POST" data-contact data-ready={key ? 'yes' : 'no'}
+  data-sending={t.sending} data-success={t.success} data-error={t.error} data-notready={t.notConfigured}>
+  <H class="cf-title">{t.title}</H>
+  <p class="cf-need" data-need-line hidden></p>
+  <input type="hidden" name="access_key" value={key} />
+  <input type="hidden" name="subject" value={`Website request (${page})`} />
+  <input type="hidden" name="from_name" value="rivacore.com" />
+  <input type="hidden" name="request" value="" data-need />
+  <input type="checkbox" name="botcheck" class="cf-trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <div class="cf-row">
+    <label class="cf-f"><span>{f.first}*</span><input name="first_name" type="text" autocomplete="given-name" required /></label>
+    <label class="cf-f"><span>{f.last}</span><input name="last_name" type="text" autocomplete="family-name" /></label>
+  </div>
+  <label class="cf-f"><span>{f.email}*</span><input name="email" type="email" autocomplete="email" required /></label>
+  <label class="cf-f"><span>{f.company}</span><input name="company" type="text" autocomplete="organization" /></label>
+  <label class="cf-f"><span>{f.message}*</span><textarea name="message" rows="4" required></textarea></label>
+  <button class="cf-send" type="submit">{t.submit}</button>
+  <p class="cf-status" role="status" aria-live="polite" tabindex="-1"></p>
+</form>
+<script define:vars={{ needs }} is:inline>window.__needs = needs;</script>
+<script>
+  import { initContact } from '../lib/contact';
+  initContact();
+</script>
+<style is:global>
+  @layer shared {
+  .cf { display: grid; gap: 18px; }
+  .cf-title, .cf-need, .cf-status { margin: 0; }
+  .cf-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 18px; }
+  .cf-f { display: grid; gap: 6px; min-width: 0; }
+  .cf input:not([type=hidden]):not(.cf-trap), .cf textarea { width: 100%; min-width: 0; font: inherit; font-size: max(16px, 1em); color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 0; padding: 12px; }
+  .cf textarea { resize: vertical; }
+  .cf-send { font: inherit; cursor: pointer; justify-self: start; min-height: 52px; padding: 0 32px; border: 0; }
+  .cf-send:disabled { cursor: progress; opacity: .7; }
+  .cf-trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
+  .cf-status:empty { display: none; }
+  .cf-status { border-left: 4px solid currentColor; padding: 4px 0 4px 12px; }
+  }
+</style>
