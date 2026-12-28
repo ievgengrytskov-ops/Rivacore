@@ -105,6 +105,6 @@ def props():
 def snowcaps(X,Y,z,mi,inside,incab):
     # wind-blown snow lying on flat surfaces
     gy,gx=np.gradient(z,.0045); flat=1/(1+(gx**2+gy**2)*10); n=fbm(X*2.3,Y*1.3,6,3)+.25*fbm(X*14,Y*9,4,9)
-    k=n*flat; k=np.where(mi==4,k*1.25,k); k=np.where(mi==1,k*.86,k); th=ss(.42,.60,k); logo=ss(.36,.52,np.hypot(X,Y+.14)); th=th*(.35+.65*logo)
+    k=n*flat; k=np.where(mi==4,k*1.25,k); k=np.where(mi==1,k*.86,k); th=ss(.42,.60,k); logo=ss(.44,.62,np.hypot(X,Y+.14)); th=th*logo
     m=mat('snow',(.80,.85,.92),.75,bump=.5,bscale=130); step=3; X,Y,z,th,ins=[a[::step,::step] for a in(X,Y,z,th,inside)]
     Z=z+np.where(ins,.028*th-.012+.004*noise(X*60,Y*60),-1); o=grid('snow',X,Y,Z,[m]); import bmesh; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if any(v.co.z<.6 for v in f.verts) or max(v.co.z for v in f.verts)-min(v.co.z for v in f.verts)>.07],context='FACES'); bm.to_mesh(o.data); bm.free()

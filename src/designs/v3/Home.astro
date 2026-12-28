@@ -21,7 +21,7 @@ const pan = (['mmtp', 'aviation-2', 'air-canada-park', 'lynn-lake-1', 'graymont'
   </Scene>
   <section class="who"><h2>{home.who.title}</h2><div>{home.who.text.map((t) => <p>{t}</p>)}</div></section>
   <section class="svc" data-svc>
-    <div class="bg" aria-hidden="true">{back.map((id, i) => <div data-bg={id} data-on={i === 0 ? '' : undefined}><Photo id={id} sizes="max(100vw, 134vh)" alt="" max={2000} /></div>)}</div>
+    <div class="bg" aria-hidden="true">{back.map((id, i) => <div data-bg={id} data-on={i === 0 ? '' : undefined}><Photo id={id} sizes="(max-width: 760px) 66vh, max(100vw, 134vh)" alt="" max={2000} /></div>)}</div>
     <ul>{services.map((s) => <li data-view={view[s.id][0]} data-zoom={view[s.id][1]}><a href={href('/v3', s.page)}><h3>{s.name}</h3></a></li>)}</ul>
   </section>
   <section class="pan" aria-labelledby="v3p"><header><h2 id="v3p">{projects.h1}</h2><a href={href('/v3', 'projects')}>{projects.all}</a></header>

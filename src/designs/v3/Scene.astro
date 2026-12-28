@@ -6,7 +6,7 @@ interface Props { photo: PhotoId; ar: number; h: number; fx: number; fxm?: numbe
 const { photo, ar, h, fx, fxm = fx, eager, id, plain, low } = Astro.props;
 ---
 <section class:list={['scene', { plain, low }]} id={id} style={`--ar:${ar};--h:${h};--fxd:${fx};--fxm:${fxm}`}>
-  <div class="scene-img"><Photo id={photo} sizes={`max(100vw, ${Math.round(100 * ar)}vh)`} eager={eager} /></div>
+  <div class="scene-img"><Photo id={photo} sizes={`(max-width: 760px) ${Math.round(55 * ar)}vh, max(100vw, ${Math.round(100 * ar)}vh)`} eager={eager} /></div>
   <div class="scene-txt"><slot /></div>
 </section>
 <style is:global>

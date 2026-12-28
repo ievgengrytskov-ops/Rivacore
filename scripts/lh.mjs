@@ -5,7 +5,7 @@ const b = await chromium.launch({ channel: 'chrome', args: [`--remote-debugging-
 for (const p of paths) {
   const r = await lighthouse(`http://127.0.0.1:4321${p}`, { port, logLevel: 'error', onlyCategories: mode === 'perf' ? ['performance'] : ['accessibility', 'best-practices', 'seo'], skipAudits: ['is-crawlable'] });
   const c = r.lhr.categories, a = r.lhr.audits; writeFileSync(`reports/lh/${mode}${p.replaceAll('/', '_')}.json`, JSON.stringify(r.lhr));
-  console.log(p.padEnd(24), Object.values(c).map((x) => `${x.id} ${Math.round(x.score * 100)}`).join('  '), mode === 'perf' ? `LCP ${a['largest-contentful-paint'].displayValue}  TBT ${a['total-blocking-time'].displayValue}  CLS ${a['cumulative-layout-shift'].displayValue}  ${a['total-byte-weight'].displayValue}` : '');
+  console.log(p.padEnd(24), Object.values(c).map((x) => `${x.id} ${Math.round(x.score * 100)}`).join('  '), mode === 'perf' ? `LCP ${a['largest-contentful-paint'].displayValue}  TBT ${a['total-blocking-time'].displayValue}  CLS ${a['cumulative-layout-shift'].displayValue}  ${a['total-byte-weight'].displayValue}  machine ${Math.round(r.lhr.environment.benchmarkIndex)}` : '');
   if (mode !== 'perf') for (const x of Object.values(c)) for (const f of x.auditRefs) { const u = a[f.id]; if (f.weight && u.score !== null && u.score < 1) console.log(`   ! ${f.id}: ${(u.details?.items ?? []).slice(0, 4).map((i) => i.node?.selector ?? i.description ?? i.url ?? '').join(' | ').slice(0, 260)}`); }
 }
 await b.close();

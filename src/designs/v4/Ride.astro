@@ -25,7 +25,7 @@ const five = ['electric', 'gas', 'comms', 'water', 'sewer'].map((id) => legend.f
 const names = [...new Set(stops.map((s) => s.service))].map((id) => ({ ...services.find((s) => s.id === id)!, at: stops.flatMap((s, i) => (s.service === id ? [i] : [])).join(',') }));
 // wide plates for computers, a centre strip for phones
 const wide = (src: ImageMetadata) => getImage({ src, format: 'webp', quality: 72 }).then((i) => i.src);
-const strip = (src: ImageMetadata) => getImage({ src, width: Math.round((src.height * 7.2) / 21), height: src.height, fit: 'cover', format: 'webp', quality: 62 }).then((i) => i.src);
+const strip = (src: ImageMetadata) => getImage({ src, width: Math.round((src.height * 10) / 21), height: src.height, fit: 'cover', format: 'webp', quality: 62 }).then((i) => i.src);
 const plates = [s1, s2, s3, s4, s5, s6];
 const cfg = { stops, wide: await Promise.all(plates.map(wide)), tall: await Promise.all(plates.map(strip)), under: [await wide(under), await strip(under)], hints: hud.hints, lines: five };
 const ring = stops.map((_, i) => { const t = (i / stops.length) * Math.PI * 2; return [50 + Math.sin(t) * 46, 50 - Math.cos(t) * 46]; });
@@ -92,10 +92,13 @@ const motors = [[19, 20.6], [81, 20.6], [19, 79.4], [81, 79.4]];
 <script>
   import { initRide } from './ride';
   const s = document.querySelector<HTMLElement>('[data-trip]');
-  if (s) initRide(s);
+  // the first site is already on screen as a picture, so the scene may wait until the page has loaded
+  const start = () => { if (s) 'requestIdleCallback' in window ? requestIdleCallback(() => initRide(s), { timeout: 1200 }) : setTimeout(() => initRide(s), 200); };
+  document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
 </script>
 <style>
   .trip { color: #f1f6f8; position: relative; height: 900vh; border-bottom: 1px solid var(--ln); --bar: 64px; --u: 10svh; --ed: clamp(18px, 3vw, 44px); }
+  .pin :global(img[loading=lazy]) { display: none; } /* not needed for the first screen: ride.ts turns them on at the first sign of interest */
   .pin { --lift: var(--vb, 0px); position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #3a2b1f; --focus: #fff; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; } [data-live] canvas { opacity: 1; }
   .still img { position: absolute; max-width: none; width: calc(20 * var(--u)); height: calc(21 * var(--u)); left: calc(50% - 10 * var(--u)); bottom: calc(50% - 7.8 * var(--u)); }
@@ -140,7 +143,7 @@ const motors = [[19, 20.6], [81, 20.6], [19, 79.4], [81, 79.4]];
   :global(html:not(.js)) .trip, :global(.no-gl) .trip { height: 100vh; }
   .trip:not([data-live]) :is(.hud, .ticks), :global(html:not(.js)) :is(.compass, .skipride, .titles), :global(.no-gl) :is(.hud, .compass, .skipride, .titles, .ticks) { display: none; }
   @media (max-aspect-ratio: 4/5) {
-    .trip { height: 780vh; --u: calc(100svh / 12.6); } .still img { width: calc(7.2 * var(--u)); left: calc(50% - 3.6 * var(--u)); bottom: calc(60% - 7.8 * var(--u)); } .truck { transform: translate(50vw, 40svh); }
+    .trip { height: 780vh; --u: calc(100svh / 12.6); } .still img { width: calc(10 * var(--u)); left: calc(50% - 5 * var(--u)); bottom: calc(60% - 7.8 * var(--u)); } .truck { transform: translate(50vw, 40svh); }
     .scrim { background: linear-gradient(#070c11b8, #070c1100 24%), linear-gradient(0deg, #070c11f5 10%, #070c11c9 30%, #070c1100 48%); }
     .intro, .titles > li { width: auto; right: 18px; bottom: calc(var(--bar) + var(--lift) + 60px); } .big { font-size: clamp(31px, 8.4vw, 60px); } .blurb { max-width: 48ch; } .key { grid-template-columns: auto auto; justify-content: start; gap: 2px 16px; font-size: 14px; margin-top: 10px; } .key i { width: 14px; } .note { bottom: calc(var(--bar) + var(--lift) + 10px); font-size: 13px; } .tag { margin-top: 10px; }
     .pos { top: 78px; font-size: 13px; line-height: 1.55; } .pos div { display: block; } .pos dt, .pos .ar, .hint, .ticks { display: none; } .wx { top: 78px; font-size: 13px; } .wx b { font-size: 40px; margin-bottom: 2px; }
@@ -148,5 +151,7 @@ const motors = [[19, 20.6], [81, 20.6], [19, 79.4], [81, 79.4]];
   }
   @media (max-width: 1240px) { .ticks { display: none; } .hint { bottom: calc(var(--bar) + var(--lift) + 46px); } }
   @media (max-width: 599px), (max-height: 640px) { .blurb { display: none; } }
+  /* a phone on its side */
+  @media (max-height: 520px) and (min-aspect-ratio: 1/1) { .hint, .ticks { display: none; } .titles > li { width: 44vw; bottom: calc(var(--bar) + var(--lift) + 56px); } .big { font-size: 26px; } .note { width: 34vw; bottom: calc(var(--bar) + var(--lift) + 10px); font-size: 13px; } .key { grid-template-columns: auto auto; justify-content: start; gap: 0 16px; font-size: 13px; margin-top: 8px; } .pos { top: 14px; font-size: 13px; } [data-intro] .pos { display: none; } .wx { top: 70px; font-size: 13px; } .wx b { font-size: 34px; margin-bottom: 0; } .compass { width: 104px; bottom: calc(var(--bar) + var(--lift) + 26px); } .hd { display: none; } .intro { bottom: calc(var(--bar) + var(--lift) + 54px); } .intro h1 { font-size: 38px; } .tag { margin-top: 6px; font-size: 16px; } .end :global(.el) { width: 44vw; } }
   @media (prefers-reduced-motion: reduce) { .trip { height: 100vh; } .skipride, .hud, .compass, .ticks { display: none; } }
 </style>

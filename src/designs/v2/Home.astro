@@ -16,7 +16,7 @@ const layers = [{ id: 'surface', label: 'Surface' }, { id: 'who', label: home.wh
 ---
 <Layout page="home" layers={layers}>
   <section class="surface" id="surface">
-    <div class="photo"><Photo id="construction-survey" sizes="max(100vw, 134vh)" eager /></div>
+    <div class="photo"><Photo id="construction-survey" sizes="(max-width: 760px) 88vh, max(100vw, 134vh)" eager /></div>
     <div class="sky"><h1>{home.h1}</h1><div class="side"><p>{site.taglineLines.map((l) => <span>{l}</span>)}</p><a class="btn" href="#contact">{form.title}</a></div></div>
   </section>
   <div class="ground">

@@ -24,7 +24,8 @@ export function initRide(root: HTMLElement) {
   const fail = () => document.documentElement.classList.add('no-gl');
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return fail();
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = innerWidth / innerHeight < 0.8, half = tall ? 3.6 : 10, urls = tall ? cfg.tall : cfg.wide;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, upright = () => innerWidth / innerHeight < 0.8, strip = upright(), half = strip ? 5 : 10, urls = strip ? cfg.tall : cfg.wide; // half: metres of ground each side of the road centre
+  let tall = strip;
 
   /* small WebGL helpers */
   const make = (fs: string): Prog => {
@@ -47,7 +48,7 @@ export function initRide(root: HTMLElement) {
     const bmp = await createImageBitmap(await (await fetch(url)).blob()); await rest();
     const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp); bmp.close(); await rest();
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); /* until the next site has loaded, the last one goes on */ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); /* until the next site has loaded, the last one goes on */ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
     return t;
   };
 
@@ -65,6 +66,7 @@ export function initRide(root: HTMLElement) {
     const low = `${Math.max(0, Math.round(r.top))}px`; if (low !== lift) pin.style.setProperty('--lift', (lift = low)); // the strip above the preview pushes the scene down
     if (cur < 0) cur = to;
     cur += (to - cur) * 0.13; if (Math.abs(to - cur) < 0.0001) cur = to;
+    tall = upright();
     const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(devicePixelRatio, tall ? 1.6 : 1.5) * quality, w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h);
@@ -164,7 +166,7 @@ export function initRide(root: HTMLElement) {
       const i = [...left].sort((p, q) => Math.abs(p + 0.5 - travel / L) - Math.abs(q + 0.5 - travel / L))[0]!; left.delete(i);
       plates[i] = await load(urls[i]!); moved = true; wake();
       if (!weather) { await ready(wp); weather = wp; moved = true; wake(); }
-      if (i === 1) { under = await load(cfg.under[tall ? 1 : 0]); moved = true; wake(); }
+      if (i === 1) { under = await load(cfg.under[strip ? 1 : 0]); moved = true; wake(); }
     }
     root.dataset.ready = '1';
   })().catch((e) => { console.error(e); fail(); });

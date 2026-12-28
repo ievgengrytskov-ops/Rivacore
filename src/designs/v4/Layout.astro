@@ -1,8 +1,9 @@
 ---
-import '@fontsource-variable/saira/wdth.css';
+import '@fontsource-variable/saira/wght.css';
 import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-sans/latin-ext-400.css';
+import display from '@fontsource-variable/saira/files/saira-latin-wght-normal.woff2?url';
 import Base from '../../layouts/Base.astro';
 import Logo from '../../components/Logo.astro';
 import Logos from '../../components/Logos.astro';
@@ -15,6 +16,7 @@ const b = '/v4';
 const links = flatNav.map((n) => ({ label: n.label, url: href(b, n.page), cur: n.page === page ? ('page' as const) : undefined }));
 ---
 <Base page={page} preview themeColor="#091017" theme="dark">
+  <link slot="head" rel="preload" href={display} as="font" type="font/woff2" crossorigin />
   <header class="top"><a href={href(b, 'home')}>{page === 'home' ? <Logo white width={184} /> : <Logo auto width={184} />}</a></header>
   <main id="main"><slot /></main>
   <footer class="foot">
@@ -43,7 +45,7 @@ const links = flatNav.map((n) => ({ label: n.label, url: href(b, n.page), cur: n
   h1, h2, h3 { font-family: var(--disp); text-wrap: balance; } h1 { font-size: clamp(46px, 7.4vw, 124px); line-height: .92; font-weight: 650; letter-spacing: -.03em; } h2 { font-size: clamp(30px, 3.4vw, 54px); line-height: 1.02; font-weight: 600; letter-spacing: -.02em; }
   .sec { padding: clamp(60px, 8vw, 120px) clamp(18px, 3vw, 44px); }
   .prose p + p { margin-top: 1em; }
-  .foot { border-top: 1px solid var(--ln); } .foot table { width: 100%; border-collapse: collapse; } .foot caption { text-align: left; font: 400 clamp(28px, 3vw, 46px)/1.1 var(--disp); padding: 56px clamp(18px, 3vw, 44px) 24px; }
+  .foot { border-top: 1px solid var(--ln); content-visibility: auto; contain-intrinsic-size: auto 560px; } .foot table { width: 100%; border-collapse: collapse; } .foot caption { text-align: left; font: 400 clamp(28px, 3vw, 46px)/1.1 var(--disp); padding: 56px clamp(18px, 3vw, 44px) 24px; }
   .foot th, .foot td { text-align: left; font-weight: 400; padding: 13px clamp(18px, 3vw, 44px); border-top: 1px solid var(--ln); } .foot th { font: 600 17px/1.4 var(--disp); color: var(--cy); }
   .logos { display: flex; flex-wrap: wrap; align-items: center; gap: 26px 60px; background: #fff; padding: 30px clamp(18px, 3vw, 44px); } .logos img { width: auto; height: auto; max-height: 52px; max-width: 165px; }
   .cf input:not([type=hidden]):not(.cf-trap), .cf textarea { background: var(--pan); border-color: var(--fl); } .cf-f span { font: 500 16px/1.4 var(--disp); }
