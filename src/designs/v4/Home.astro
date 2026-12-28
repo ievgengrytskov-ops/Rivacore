@@ -1,54 +1,64 @@
 ---
-import { Image } from 'astro:assets';
 import Layout from './Layout.astro';
-import { photo } from '../../lib/photos';
+import Truck from './Truck.astro';
+import Drone from './Drone.astro';
 import Photo from '../../components/Photo.astro';
 import Video from '../../components/Video.astro';
 import ContactForm from '../../components/ContactForm.astro';
 import { home, services } from '../../data/home';
+import { legend } from '../../data/locating';
 import { site } from '../../data/site';
 import { href } from '../../lib/url';
 const zones = [{ z: 'air', t: 'From the air' }, { z: 'ground', t: 'On the ground' }, { z: 'below', t: 'Below the surface' }] as const;
+const stops = (['construction', 'marking', 'pipeline', 'drone'] as const).map((id) => services.find((s) => s.id === id)!);
+const five = ['electric', 'gas', 'comms', 'water', 'sewer'].map((id) => legend.find((l) => l.id === id)!);
 ---
 <Layout page="home">
-  <section class="stage" data-stage>
-    <div class="view" aria-hidden="true">
-      <div class="fallback"><Photo id="dam-aerial" sizes="100vw" alt="" /></div>
-      <canvas></canvas><svg class="fan"><polygon data-fan points="" /></svg>
-      <div class="drone" data-drone><Image src={photo('drone-cutout')} alt="" width={420} densities={[1, 2]} loading="eager" /></div>
+  <section class="trip" data-trip data-intro aria-label="Drive across four sites">
+    <div class="pin">
+      <div class="fallback" aria-hidden="true"><Photo id="dam-aerial" sizes="100vw" alt="" /></div>
+      <canvas aria-hidden="true"></canvas><Truck /><Drone /><div class="scrim" aria-hidden="true"></div>
+      <div class="intro"><h1>{home.h1}</h1><p class="tag">{site.taglineLines.map((l) => <span>{l}</span>)}</p></div>
+      <ol class="titles">{stops.map((s) => <li data-title><a href={href('/v4', s.page)}><span class="big">{s.name}</span></a>{s.id === 'marking' && <ul class="key">{five.map((u) => <li><i style={`background:${u.colour}`}></i>{u.name}</li>)}</ul>}</li>)}</ol>
+      <div class="dots" role="group" aria-label="Sites">{stops.map((s) => <button type="button" data-dot><span class="vh">{s.name}</span></button>)}</div>
+      <a class="skipride" href="#services">Skip to services</a>
+      <p class="note">Decorative scene, not project data.</p>
     </div>
-    <div class="step s1"><h1>{home.h1}</h1><p class="tag">{site.taglineLines.map((l) => <span>{l}</span>)}</p></div>
-    <div class="step s2"><div class="card"><h2>{home.who.title}</h2><div class="prose">{home.who.text.map((t) => <p>{t}</p>)}</div></div></div>
-    <p class="note">Decorative terrain, not project data.</p>
   </section>
-  <section class="zones">{zones.map((zn) => (
+  <section class="sec who"><h2>{home.who.title}</h2><div class="prose">{home.who.text.map((t) => <p>{t}</p>)}</div></section>
+  <section class="zones" id="services">{zones.map((zn) => (
     <div class="zone"><h2>{zn.t}</h2><ul>{services.filter((s) => s.zone === zn.z).map((s) => <li><a href={href('/v4', s.page)}><h3>{s.name}</h3></a></li>)}</ul></div>))}
   </section>
   <section class="duo"><Photo id="dam-aerial" sizes="(max-width:900px) 100vw, 50vw" max={2000} /><div><Video id="home" label="Rivacore video" /><Photo id="trucks" sizes="(max-width:900px) 100vw, 50vw" max={1500} /></div></section>
   <section class="sec ct" id="contact"><div><p class="call">{site.taglineLines.map((l) => <span>{l} </span>)}<span>{site.taglineCta}</span></p><Photo id="winter-field" sizes="(max-width:900px) 92vw, 40vw" max={1500} class="wf" /></div><ContactForm page="Home" /></section>
 </Layout>
 <script>
-  import { initTerrain } from './terrain';
-  const s = document.querySelector<HTMLElement>('[data-stage]');
-  if (s) initTerrain(s);
+  import { initTrip } from './trip';
+  const s = document.querySelector<HTMLElement>('[data-trip]');
+  if (s) initTrip(s);
 </script>
 <style>
-  .stage { position: relative; height: 260vh; border-bottom: 1px solid var(--ln); }
-  .view { position: sticky; top: 0; height: 100vh; overflow: hidden; background: linear-gradient(#0b1621, #091017 60%); }
-  canvas, .fan { position: absolute; inset: 0; width: 100%; height: 100%; } .fan polygon { fill: #d9e7c824; stroke: #d9e7c880; stroke-width: 1; }
-  .drone { position: absolute; left: 0; top: 0; width: clamp(150px, 21vw, 340px); visibility: hidden; } .drone :global(img) { width: 100%; filter: brightness(2.1) contrast(.9); } .stage[data-live] .drone { visibility: visible; }
-  .fallback { position: absolute; inset: 0; opacity: .4; } .fallback :global(img) { width: 100%; height: 100%; object-fit: cover; } :global(.js:not(.no-gl)) .fallback { display: none; }
-  .step { position: absolute; left: 0; right: 0; height: 100vh; padding: 0 clamp(18px, 3vw, 44px); display: flex; pointer-events: none; }
-  .step > * { pointer-events: auto; }
-  .s1 { top: 0; flex-direction: column; justify-content: flex-start; padding-top: clamp(96px, 15vh, 160px); gap: 22px; } .s1 h1 { max-width: 8em; }
-  .tag { font: 400 clamp(20px, 1.8vw, 28px)/1.35 var(--disp); } .tag span { display: block; }
-  .s2 { top: 150vh; align-items: center; } .card { max-width: 560px; background: #0d1721; border: 1px solid var(--ln); padding: clamp(24px, 2.6vw, 40px); } .card h2 { margin-bottom: 18px; }
-  .note { position: absolute; left: clamp(18px, 3vw, 44px); top: calc(100vh - 110px); font-size: 15px; color: var(--mut); background: #091017c9; padding: 2px 6px; margin-left: -6px; }
+  .trip { position: relative; height: 640vh; border-bottom: 1px solid var(--ln); --bar: 64px; } :global(html:not(.js)) .trip, :global(.no-gl) .trip { height: 100vh; }
+  .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #1a1511; --focus: #fff; } canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; } [data-live] canvas { opacity: 1; }
+  .fallback { position: absolute; inset: 0; opacity: .6; } .fallback :global(img) { width: 100%; height: 100%; object-fit: cover; } :global(.js:not(.no-gl)) .fallback { display: none; }
+  .scrim { position: absolute; inset: 0; background: radial-gradient(ellipse 46% 78% at 0 100%, #070c11f2, #070c11c4 50%, #070c1100), linear-gradient(#070c1199, #070c1100 18%), linear-gradient(0deg, #070c11b0, #070c1100 26%); pointer-events: none; }
+  .intro, .titles > li { position: absolute; left: clamp(18px, 3vw, 44px); bottom: calc(var(--bar) + 64px); width: min(37vw, 640px); transition: opacity .35s, translate .5s; } .intro h1 { font-size: clamp(44px, 6.2vw, 104px); }
+  .tag { margin-top: 20px; font: 400 clamp(19px, 1.7vw, 27px)/1.35 var(--disp); } .tag span { display: block; }
+  .titles > li { opacity: 0; translate: 0 34px; visibility: hidden; } .titles > li[data-on] { opacity: 1; translate: 0 0; visibility: visible; }
+  .trip[data-live]:not([data-intro]) .intro { opacity: 0; translate: 0 -34px; }
+  .titles a { text-decoration: none; display: block; } .titles a:hover .big { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; } .big { display: block; font: 300 clamp(34px, 4.7vw, 82px)/1 var(--disp); font-variation-settings: 'wdth' 88; letter-spacing: -.02em; text-wrap: balance; }
+  .key { display: grid; gap: 5px; margin-top: 20px; font-size: 16px; } .key li { display: flex; align-items: center; gap: 10px; } .key i { width: 26px; height: 6px; }
+  .dots { position: absolute; right: clamp(8px, 2vw, 30px); top: 50%; translate: 0 -50%; display: grid; } .dots button { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; } .dots button::after { content: ''; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #070c1180; } .dots [aria-current]::after { background: var(--hi); border-color: var(--hi); scale: 1.35; } .dots button::after { box-shadow: 0 0 0 2px #070c1199; }
+  .skipride { position: absolute; right: clamp(18px, 3vw, 44px); top: 24px; font: 500 16px/1 var(--disp); padding: 12px 14px; background: #070c11cc; text-decoration: none; } .skipride:hover { background: #fff; color: #0b151d; }
+  .note { position: absolute; left: clamp(18px, 3vw, 44px); bottom: calc(var(--bar) + 18px); font-size: 14.5px; color: #dce6eb; }
+  :global(html:not(.js)) :is(.dots, .skipride, .note, .titles), :global(.no-gl) :is(.dots, .skipride, .note, .titles) { display: none; }
+  .who { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 24px 60px; border-bottom: 1px solid var(--ln); } .who .prose { font-size: clamp(18px, 1.5vw, 23px); max-width: 60ch; }
   .zone { display: grid; grid-template-columns: minmax(220px, 1fr) 2.4fr; border-bottom: 1px solid var(--ln); } .zone h2 { padding: 26px clamp(18px, 3vw, 44px); font-size: clamp(22px, 1.9vw, 30px); color: var(--cy); border-right: 1px solid var(--ln); }
   .zone li + li { border-top: 1px solid var(--ln); } .zone a { display: block; padding: 21px clamp(18px, 2.4vw, 36px); text-decoration: none; } .zone a:hover, .zone a:focus-visible { background: var(--hi); color: #0b151d; } .zone a:focus-visible { outline-offset: -4px; outline-color: #0b151d; }
   .zone h3 { font-size: clamp(21px, 2.1vw, 34px); font-weight: 400; line-height: 1.15; }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--ln); } .duo > div { display: grid; gap: 1px; } .duo :global(img), .duo :global(video) { width: 100%; height: 100%; object-fit: cover; } .duo :global(video) { aspect-ratio: 16/9; height: auto; }
   .ct { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 60px; } .call { font: 300 clamp(30px, 3.8vw, 62px)/1.06 var(--disp); font-variation-settings: 'wdth' 88; margin-bottom: 36px; } .call span { display: block; } .ct :global(.wf) { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: 73% 50%; }
   @media (max-width: 900px) { .zone, .duo, .ct { grid-template-columns: 1fr; } .zone h2 { border-right: 0; border-bottom: 1px solid var(--ln); padding-top: 34px; padding-bottom: 14px; } .ct { gap: 40px; } }
-  @media (prefers-reduced-motion: reduce) { .stage { height: auto; } .view { position: absolute; inset: 0 0 auto; } .step { position: relative; top: auto; height: auto; min-height: 100vh; } .s2 { min-height: 0; padding-bottom: 60px; } }
+  @media (max-width: 900px) { .who { grid-template-columns: 1fr; } .scrim { background: linear-gradient(#070c11b3, #070c1100 20%), linear-gradient(0deg, #070c11f2 8%, #070c11b8 24%, #070c1100 44%); } .intro, .titles > li { width: auto; right: 18px; bottom: calc(var(--bar) + 46px); } .big { font-size: clamp(33px, 9.2vw, 60px); } .key { grid-template-columns: auto auto; justify-content: start; gap: 2px 16px; font-size: 14px; margin-top: 10px; } .key i { width: 14px; } .note { bottom: calc(var(--bar) + 10px); } .trip { height: 540vh; } .tag { margin-top: 10px; } }
+  @media (prefers-reduced-motion: reduce) { .trip { height: 100vh; } .dots, .skipride { display: none; } }
 </style>
