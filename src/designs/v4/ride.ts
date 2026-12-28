@@ -47,7 +47,7 @@ export function initRide(root: HTMLElement) {
     const bmp = await createImageBitmap(await (await fetch(url)).blob()); await rest();
     const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp); bmp.close(); await rest();
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); /* until the next site has loaded, the last one goes on */ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
     return t;
   };
 
@@ -159,8 +159,13 @@ export function initRide(root: HTMLElement) {
     plates[0] = await load(urls[0]!); ground = g; wake();
     if (still) return;
     await interest; $$('.pin img[loading=lazy]').forEach((i) => ((i as HTMLImageElement).loading = 'eager'));
-    const wp = make(WEATHER), later = (i: number) => async () => { plates[i] = await load(urls[i]!); };
-    for (const job of [later(1), async () => { under = await load(cfg.under[tall ? 1 : 0]); }, async () => { await ready(wp); weather = wp; }, later(2), later(3), later(4), later(5)]) { await job(); wake(); }
+    const wp = make(WEATHER), left = new Set([1, 2, 3, 4, 5]);
+    while (left.size) { // the site on screen first, then its neighbours
+      const i = [...left].sort((p, q) => Math.abs(p + 0.5 - travel / L) - Math.abs(q + 0.5 - travel / L))[0]!; left.delete(i);
+      plates[i] = await load(urls[i]!); moved = true; wake();
+      if (!weather) { await ready(wp); weather = wp; moved = true; wake(); }
+      if (i === 1) { under = await load(cfg.under[tall ? 1 : 0]); moved = true; wake(); }
+    }
     root.dataset.ready = '1';
   })().catch((e) => { console.error(e); fail(); });
 }
