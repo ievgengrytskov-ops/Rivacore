@@ -1,19 +1,25 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { designs } from '../data/designs';
 const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/previews/*.jpg', { eager: true });
 const shot = (n: string) => shots[`../assets/previews/${n}.jpg`]?.default;
-const v = [
-  ['Survey Plan', 'Лист геодезического плана. Услуги работают как легенда: наведи на строку, и на плане загорится её знак.'],
-  ['Below Grade', 'Страница спускается сквозь слои грунта. Линии коммуникаций окрашены по стандарту разметки.'],
-  ['Prairie Horizon', 'Полноэкранные фото с общей линией горизонта, крупная антиква, почти нет элементов.'],
-  ['Point Cloud', 'Тёмный вариант. Пикап едет за прокруткой по четырём площадкам, в конце дрон превращает землю в облако точек.'],
-  ['Site Ready', 'Практичный. Сразу выбор «I need a survey / I need a locate», форма следом.'],
-];
 ---
-<!doctype html><html lang="ru"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" /><title>Rivacore: выбор дизайна</title><meta name="description" content="Временная страница: пять вариантов дизайна сайта Rivacore." /><link rel="icon" href="/favicon.png" /></head>
-<body><main><h1>Rivacore: пять вариантов дизайна</h1><p>В каждом готовы три страницы. Остальные появятся после выбора.</p>
-<ol>{v.map(([n, d], i) => { const k = `v${i + 1}`, a = shot(`${k}-1440`), m = shot(`${k}-390`); return <li>
-  <a class="im" href={`/${k}/`} aria-label={`Открыть вариант ${i + 1}, ${n}`}>{a && <Image src={a} alt={`Главная варианта ${n} на компьютере`} width={900} loading={i ? 'lazy' : 'eager'} />}{m && <Image class="m" src={m} alt={`Главная варианта ${n} на телефоне`} width={300} loading={i ? 'lazy' : 'eager'} />}</a>
-  <div><h2>{i + 1}. {n}</h2><p>{d}</p><p class="ln"><a href={`/${k}/`}>Главная</a><a href={`/${k}/utility-locating`}>Utility Locating</a><a href={`/${k}/projects`}>Projects</a></p></div></li>; })}</ol></main>
-<style>* { box-sizing: border-box; } body { margin: 0; font: 18px/1.55 system-ui, sans-serif; color: #0e2636; background: #fff; } main { max-width: 1240px; margin: 0 auto; padding: 48px 20px 80px; } h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.1; margin: 0 0 8px; } ol { list-style: none; margin: 36px 0 0; padding: 0; } li { display: grid; grid-template-columns: 1.9fr 1fr; gap: 32px; align-items: center; padding: 30px 0; border-top: 1px solid #c4d0d7; } h2 { margin: 0 0 6px; font-size: 26px; } .im { display: grid; grid-template-columns: 3.4fr 1fr; gap: 12px; align-items: start; } .im img { width: 100%; height: auto; display: block; border: 1px solid #c4d0d7; } .ln { display: flex; flex-wrap: wrap; gap: 6px 20px; } .ln a { color: #225781; padding: 6px 0; } @media (max-width: 800px) { li { grid-template-columns: 1fr; gap: 14px; } }</style></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" /><title>Rivacore: website design options</title><meta name="description" content="Five design options for the Rivacore website." /><link rel="icon" href="/favicon.png" /></head>
+<body><main><h1>Rivacore: five website designs</h1>
+<p>Open each design, then vote for the ones you like. You can vote for more than one and change your mind at any time. Every design has a light and a dark theme: use the sun or moon button.</p>
+<p>Each design has three finished pages: Home, Utility Locating and Projects. The other pages will be built in the design you choose.</p>
+<p class="msg" data-vote-note role="status"></p>
+<ol>{designs.map((d, i) => { const a = shot(`${d.id}-1440`), m = shot(`${d.id}-390`); return <li>
+  <a class="im" href={`/${d.id}/`} aria-label={`Open design ${i + 1}, ${d.name}`}>{a && <Image src={a} alt={`${d.name} home page on a computer`} width={1000} loading={i ? 'lazy' : 'eager'} />}{m && <Image class="m" src={m} alt={`${d.name} home page on a phone`} width={300} loading={i ? 'lazy' : 'eager'} />}</a>
+  <div><h2>{i + 1}. {d.name}</h2><p>{d.text}</p><p class="ln"><a href={`/${d.id}/`}>Home</a><a href={`/${d.id}/utility-locating`}>Utility Locating</a><a href={`/${d.id}/projects`}>Projects</a></p>
+    <div class="vote"><button type="button" data-vote={d.id} data-off="Vote" data-on="You voted" aria-describedby={`c-${d.id}`} hidden><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 10.5l4.6 4.6L17 5.4" fill="none" stroke="currentColor" stroke-width="2.6" /></svg><span data-vote-label>Vote</span><span class="vh"> for {d.name}</span></button><span class="n" id={`c-${d.id}`} data-count={d.id}></span></div>
+    <div class="share" data-share={d.id} hidden aria-hidden="true"></div></div></li>; })}</ol></main>
+<script>
+  import { initVotes } from '../lib/votes';
+  initVotes();
+</script>
+<style>* { box-sizing: border-box; } body { margin: 0; font: 18px/1.55 system-ui, 'Segoe UI', sans-serif; color: #0e2636; background: #fff; } main { max-width: 1400px; margin: 0 auto; padding: 56px 24px 90px; } h1 { font-size: clamp(32px, 5vw, 64px); line-height: 1; letter-spacing: -.03em; margin: 0 0 20px; } main > p { max-width: 68ch; margin: 0 0 10px; } .msg { color: #9a3b00; font-weight: 600; } ol { list-style: none; margin: 40px 0 0; padding: 0; } li { display: grid; grid-template-columns: 2.1fr 1fr; gap: 44px; align-items: center; padding: 44px 0; border-top: 1px solid #c4d0d7; } h2 { margin: 0 0 8px; font-size: 32px; line-height: 1.1; letter-spacing: -.02em; }
+.im { display: grid; grid-template-columns: 3.45fr 1fr; gap: 12px; align-items: start; } .im img { width: 100%; height: auto; display: block; border-radius: 10px; outline: 1px solid #0e263626; } .ln { display: flex; flex-wrap: wrap; gap: 6px 20px; } .ln a { color: #225781; padding: 6px 0; } a:focus-visible, button:focus-visible { outline: 3px solid #225781; outline-offset: 3px; }
+.vote { display: flex; align-items: center; gap: 18px; margin-top: 8px; min-height: 56px; } button { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 30px; border: 2px solid #225781; border-radius: 12px; background: #225781; color: #fff; font: 650 19px/1 system-ui, 'Segoe UI', sans-serif; cursor: pointer; } button[hidden], button svg { display: none; } button:hover { background: #0e2636; border-color: #0e2636; } button[aria-pressed=true] { background: #fff; color: #225781; } button[aria-pressed=true] svg { display: block; } .n { font-variant-numeric: tabular-nums; font-weight: 600; } .share { height: 8px; margin-top: 16px; border-radius: 4px; background: linear-gradient(90deg, #225781 calc(var(--share, 0) * 100%), #dde6ec 0); } .share[hidden] { display: none; } .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 860px) { li { grid-template-columns: 1fr; gap: 20px; padding: 34px 0; } }</style></body></html>

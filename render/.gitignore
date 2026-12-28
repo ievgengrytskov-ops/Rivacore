@@ -1,0 +1,6 @@
+blender/
+tex/
+mod/
+out/
+*.txt
+__pycache__/

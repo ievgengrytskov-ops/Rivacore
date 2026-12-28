@@ -10,8 +10,9 @@ const { photo, ar, h, fx, fxm = fx, eager, id, plain, low } = Astro.props;
   <div class="scene-txt"><slot /></div>
 </section>
 <style is:global>
-  .scene { --fx: var(--fxd); position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--night); color: #fff; container-type: size; --focus: #fff; }
+  .scene { --fx: var(--fxd); position: relative; height: 100vh; height: calc(100svh - var(--top, 0px)); min-height: 560px; overflow: hidden; background: var(--night); color: #fff; container-type: size; --focus: #fff; }
   @media (max-width: 760px) { .scene { --fx: var(--fxm); } }
+  .scene:first-child { --top: var(--vb, 0px); }
   .scene.low { height: clamp(460px, 48vw, 100svh); min-height: 0; }
   .scene.plain::before, .scene.plain::after { display: none; }
   .scene-img { position: absolute; --w: max(100cqw, var(--hz) * 1cqh * var(--ar) / var(--h), (100 - var(--hz)) * 1cqh * var(--ar) / (1 - var(--h))); width: var(--w); aspect-ratio: var(--ar); left: calc((100cqw - var(--w)) * var(--fx)); top: calc(var(--hz) * 1cqh - var(--w) / var(--ar) * var(--h)); }
@@ -19,4 +20,7 @@ const { photo, ar, h, fx, fxm = fx, eager, id, plain, low } = Astro.props;
   .scene::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(#0f1d2999, #0f1d2900 24%, #0f1d2900 48%, #0f1d29b8 66%, #0f1d29e0); }
   .scene::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--hz) * 1%); height: 1px; background: #ffffffb0; }
   .scene-txt { position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--hz) * 1%); bottom: 0; padding: clamp(16px, 2.4vh, 30px) clamp(20px, 4vw, 64px) 26px; display: flex; flex-direction: column; justify-content: space-between; }
+  /* the camera pulls back on scroll while the horizon stays on its line */
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .scene-img { transform-origin: 50% calc(var(--h) * 100%); animation: pull linear both; animation-timeline: view(); } .scene:first-child .scene-img { animation-name: push; } } }
+  @keyframes pull { from { scale: 1.22; } to { scale: 1; } } @keyframes push { from, 50% { scale: 1; } to { scale: 1.22; } }
 </style>

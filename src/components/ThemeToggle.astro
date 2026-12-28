@@ -1,0 +1,22 @@
+---
+// Light and dark theme switch. The choice is kept in this browser only; without JavaScript the button stays hidden.
+interface Props { class?: string; text?: boolean; }
+const { class: cls, text = false } = Astro.props;
+---
+<button type="button" class:list={['tt', cls]} data-theme-toggle hidden>
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <g class="tt-sun"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" /></g>
+    <path class="tt-moon" d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" />
+  </svg><span class:list={[{ vh: !text }]}><span class="on-light">Dark theme</span><span class="on-dark">Light theme</span></span>
+</button>
+<script>
+  import { initTheme } from '../lib/theme';
+  initTheme();
+</script>
+<style is:global>
+  @layer shared {
+  .tt { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 48px; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .tt[hidden] { display: none; }
+  [data-theme=light] .tt-sun, [data-theme=dark] .tt-moon, [data-theme=light] .on-dark, [data-theme=dark] .on-light { display: none; }
+  }
+</style>

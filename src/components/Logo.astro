@@ -4,8 +4,13 @@ import word from '../assets/brand/wordmark.png';
 import wordWhite from '../assets/brand/wordmark-white.png';
 import mark from '../assets/brand/mark.png';
 import markWhite from '../assets/brand/mark-white.png';
-interface Props { white?: boolean; kind?: 'word' | 'mark'; width: number; class?: string; decorative?: boolean; }
-const { white = false, kind = 'word', width, class: cls, decorative = false } = Astro.props;
-const src = kind === 'word' ? (white ? wordWhite : word) : white ? markWhite : mark;
+/** auto: the colour file on the light theme, the white file on the dark one. */
+interface Props { white?: boolean; auto?: boolean; kind?: 'word' | 'mark'; width: number; class?: string; decorative?: boolean; }
+const { white = false, auto = false, kind = 'word', width, class: cls, decorative = false } = Astro.props;
+const file = (w: boolean) => (kind === 'word' ? (w ? wordWhite : word) : w ? markWhite : mark);
+const alt = decorative ? '' : 'Rivacore';
 ---
-<Image src={src} alt={decorative ? '' : 'Rivacore'} width={width} densities={[1, 2]} class={cls} loading="eager" />
+{auto ? (
+  <><Image src={file(false)} alt={alt} width={width} densities={[1, 2]} class:list={[cls, 'on-light']} loading="eager" />
+  <Image src={file(true)} alt={alt} width={width} densities={[1, 2]} class:list={[cls, 'on-dark']} loading="eager" /></>
+) : <Image src={file(white)} alt={alt} width={width} densities={[1, 2]} class={cls} loading="eager" />}

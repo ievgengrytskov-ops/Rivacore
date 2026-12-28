@@ -1,5 +1,11 @@
 {
-  "name": "rivacore-website",
+  "name": "rivacore",
+  "main": "worker/index.ts",
+  "workers_dev": true,
+  "preview_urls": false,
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash" }
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"], "not_found_handling": "404-page", "html_handling": "auto-trailing-slash" },
+  // votes for the design previews; goes away together with the previews
+  "durable_objects": { "bindings": [{ "name": "VOTES", "class_name": "Votes" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Votes"] }]
 }

@@ -1,1 +1,7 @@
-<div class="mains" aria-hidden="true"><i class="e"></i><i class="g"></i><i class="c"></i><i class="wa"></i><i class="s"></i></div>
+---
+// Five utility lines running down the page: a rendered pipe tile, repeated.
+import { getImage } from 'astro:assets';
+import pipes from '../../assets/ride/pipes.webp';
+const tile = await getImage({ src: pipes, format: 'webp', quality: 82 });
+---
+<div class="mains" aria-hidden="true" style={`background-image:url(${tile.src})`}></div>

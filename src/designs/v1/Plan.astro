@@ -4,8 +4,8 @@ const stakes = [[430, 250], [610, 250], [610, 330], [700, 330], [700, 430], [430
 const n: [number, number, string][] = [[656, 292, '1'], [352, 505, '2'], [560, 556, '3'], [250, 392, '4'], [118, 118, '5'], [905, 236, '6'], [600, 92, '7'], [905, 500, '8']];
 ---
 <svg class="plan" viewBox="0 0 1000 620" role="img" aria-label="Illustrative site plan. Its symbols are numbered to match the list of services.">
-  <defs><pattern id="g" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#d5dee1" stroke-width="1" /></pattern></defs>
-  <rect width="1000" height="620" fill="url(#g)" />
+  <defs><pattern id="g" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#ffffff1c" stroke-width="1" /></pattern></defs>
+  <rect x="-50" y="-600" width="1100" height="1850" fill="url(#g)" />
   <g data-s="topo" class="s">
     {[0, 1, 2, 3, 4, 5, 6].map((i) => <path d={`M${-10} ${300 - i * 34} C ${90 + i * 8} ${290 - i * 44}, ${150 - i * 6} ${190 - i * 20}, ${230 - i * 14} ${120 - i * 16} S ${330 - i * 24} ${30 - i * 14}, ${360 - i * 26} -10`} stroke-width={i % 3 === 0 ? 2 : 1} />)}
   </g>
@@ -15,16 +15,16 @@ const n: [number, number, string][] = [[656, 292, '1'], [352, 505, '2'], [560, 5
   <g data-s="gpr" class="s"><rect x="196" y="310" width="150" height="130" stroke-dasharray="8 5" />{[0, 1, 2, 3, 4, 5, 6].map((i) => <path d={`M196 ${322 + i * 18}h150`} />)}{[0, 1, 2, 3, 4].map((i) => <path d={`M${211 + i * 30} 310v130`} />)}</g>
   <g data-s="marking" class="s"><path d="M-10 505 H 430 V430" stroke-dasharray="22 9" stroke-width="2.4" />{[60, 170, 280, 400].map((x) => <path d={`M${x} 505v-26l16 6-16 6`} />)}</g>
   <g data-s="subsurface" class="s">{[540, 556, 572].map((y, i) => <path d={`M-10 ${y} H ${640 + i * 34} L ${720 + i * 34} ${y + 84}`} stroke-dasharray={['', '10 5', '2 5'][i]} />)}</g>
-  <g data-s="gis" class="s"><rect x="770" y="440" width="200" height="140" fill="#f5f8f8" /><path d="M770 484 C 800 470, 830 498, 868 482 S 930 470, 970 488" stroke-width="2.4" /><path d="M770 536 C 820 526, 900 548, 970 534" stroke-dasharray="9 5" />{[800, 840, 880, 940].map((x) => <path d={`M${x} 484v50`} />)}</g>
+  <g data-s="gis" class="s"><rect x="770" y="440" width="200" height="140" fill="var(--deep)" /><path d="M770 484 C 800 470, 830 498, 868 482 S 930 470, 970 488" stroke-width="2.4" /><path d="M770 536 C 820 526, 900 548, 970 534" stroke-dasharray="9 5" />{[800, 840, 880, 940].map((x) => <path d={`M${x} 484v50`} />)}</g>
   <g class="north" aria-hidden="true" transform="translate(20 -105)"><path d="M60 560V500M60 500l-9 18M60 500l9 18" /><text x="60" y="488" text-anchor="middle">N</text></g>
   {n.map(([x, y, t]) => <g class="tagc"><circle cx={x} cy={y} r="17" /><text x={x} y={y + 6} text-anchor="middle">{t}</text></g>)}
 </svg>
 <style>
-  .plan { display: block; width: 100%; height: auto; font: 600 17px 'Spline Sans Mono Variable', monospace; }
-  .s { --l: #1c2b33; --w: 1.4; stroke: var(--l); color: var(--l); stroke-width: var(--w); fill: none; transition: stroke .2s; }
+  .plan { overflow: visible; display: block; width: 100%; height: auto; font: 600 17px 'Spline Sans Mono Variable', monospace; }
+  .s { --l: #b9d2e2; --w: 1.5; stroke: var(--l); color: var(--l); stroke-width: var(--w); fill: none; transition: stroke .2s; }
   .s :global([stroke-width]) { stroke-width: max(var(--w), 1.4); }
-  .north { stroke: #1c2b33; fill: none; stroke-width: 1.6; }
-  .north text, .tagc text { fill: #1c2b33; stroke: none; }
-  .tagc circle { fill: #f5f8f8; stroke: #1c2b33; stroke-width: 1.6; }
+  .north { stroke: #fff; fill: none; stroke-width: 1.6; }
+  .north text, .tagc text { fill: #fff; stroke: none; }
+  .tagc circle { fill: var(--deep); stroke: #fff; stroke-width: 1.6; }
   @media (max-width: 760px) { .tagc circle { r: 27px; } .tagc text { font-size: 30px; transform: translateY(5px); } .s { --w: 2.4; } }
 </style>

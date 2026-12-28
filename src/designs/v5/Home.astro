@@ -3,68 +3,64 @@ import Layout from './Layout.astro';
 import Photo from '../../components/Photo.astro';
 import Video from '../../components/Video.astro';
 import ContactForm from '../../components/ContactForm.astro';
-import { home, services } from '../../data/home';
+import { home, services, type ServiceId } from '../../data/home';
+import { gallery, projects } from '../../data/projects';
 import { site, needs, type Need } from '../../data/site';
+import type { PhotoId } from '../../data/photos';
 import { href } from '../../lib/url';
-const pick: { need: Need; photo: 'construction-survey' | 'private-locate' | 'aviation-1' | 'total-station' | 'sage-creek-1' }[] = [{ need: 'survey', photo: 'construction-survey' }, { need: 'locate', photo: 'private-locate' }];
+const pick: { need: Need; photo: PhotoId }[] = [{ need: 'survey', photo: 'construction-survey' }, { need: 'locate', photo: 'red-river-locate' }];
+const tile: Partial<Record<ServiceId, PhotoId>> = { construction: 'sage-creek-1', topo: 'lynn-lake-1', pipeline: 'pipeline-sunset', drone: 'dam-aerial' };
+const row = (['air-canada-park', 'aviation-1', 'graymont', 'mmtp'] as const).map((id) => gallery.find((g) => g.photo === id)!);
 ---
 <Layout page="home">
-  <section class="hero">
-    <div class="w"><h1>{home.h1}</h1></div>
-    <div class="w pick">
+  <section class="hero w">
+    <div class="hd"><h1>{home.h1}</h1><p>{site.taglineLines.map((l) => <span>{l}</span>)}</p></div>
+    <div class="pick">
       {pick.map((p) => (
         <a href={`?need=${p.need}#contact`} data-pick={p.need} class={p.need}>
-          <Photo id={p.photo} sizes="(max-width:760px) 94vw, 640px" eager max={1080} />
-          <span class="lab">{needs[p.need]}<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2.6" /></svg></span>
+          <Photo id={p.photo} sizes="(max-width:760px) 94vw, 60vw" eager max={1536} />
+          <span class="lab">{needs[p.need]}</span>
+          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 3v17M4 12l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2.6" /></svg></span>
         </a>
       ))}
     </div>
   </section>
-  <section class="sec ask" id="contact"><div class="w g">
+  <section class="ask" id="contact"><div class="w g">
     <p class="call">{site.taglineLines.map((l) => <span>{l} </span>)}<span>{site.taglineCta}</span></p>
-    <ContactForm page="Home" />
+    <div class="card"><ContactForm page="Home" /></div>
   </div></section>
-  <section class="sec"><div class="w lists">
-    {(['survey', 'locate'] as const).map((k) => (
-      <div><h2>{k === 'survey' ? 'Survey' : 'Locate'}</h2>
-        <ul>{services.filter((s) => s.kind === k).map((s) => <li><a href={href('/v5', s.page)}><h3>{s.name}</h3><span aria-hidden="true">→</span></a></li>)}</ul></div>
-    ))}
-  </div></section>
-  <section class="sec who"><div class="w g2">
+  <section class="sec w" aria-label="Services"><ul class="bento">
+    {services.map((s) => <li class:list={[`b-${s.id}`, { ph: tile[s.id] }]}><a href={href('/v5', s.page)}>{tile[s.id] && <Photo id={tile[s.id]!} sizes="(max-width:900px) 94vw, 50vw" max={1500} alt="" />}<h3>{s.name}</h3><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6 18L18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2.4" /></svg></a></li>)}
+  </ul></section>
+  <section class="sec w who">
     <div><h2>{home.who.title}</h2><div class="prose">{home.who.text.map((t) => <p>{t}</p>)}</div></div>
-    <Photo id="trucks" sizes="(max-width:900px) 94vw, 620px" max={1500} />
-  </div></section>
-  <section class="sec"><div class="w g2 rev"><Video id="home" label="Rivacore video" /><Photo id="winter-field" sizes="(max-width:900px) 94vw, 620px" max={1500} class="wf" /></div></section>
+    <Photo id="trucks" sizes="(max-width:900px) 94vw, 56vw" max={1800} />
+  </section>
+  <section class="prj"><div class="w"><header><h2>{projects.h1}</h2><a class="btn" href={href('/v5', 'projects')}>{projects.all}</a></header>
+    <ul>{row.map((g) => <li><Photo id={g.photo} sizes="(max-width:760px) 46vw, 23vw" max={900} /><p>{g.title}</p></li>)}</ul></div></section>
+  <section class="sec w med"><Video id="home" label="Rivacore video" /><Photo id="winter-field" sizes="(max-width:900px) 94vw, 40vw" max={1500} class="wf" /></section>
 </Layout>
 <style>
-  .hero { padding: clamp(24px, 3vw, 44px) 0 0; }
-  .pick { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(20px, 2.4vw, 34px); gap: 0; }
-  .pick a { display: flex; flex-direction: column; text-decoration: none; color: #fff; background: var(--blue); }
-  .pick a.locate { background: var(--dark); }
-  .pick :global(img) { width: 100%; height: clamp(150px, 36vh, 380px); object-fit: cover; }
-  .pick .lab { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: clamp(20px, 2.6vw, 36px); font: 800 clamp(24px, 3vw, 42px)/1.05 'Archivo Variable', sans-serif; font-variation-settings: 'wdth' 112; letter-spacing: -.02em; }
-  .pick a:hover .lab { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; }
-  .pick a[data-on] .lab { box-shadow: inset 0 -10px #fff; }
-  .ask { background: var(--row); scroll-margin-top: 80px; }
-  .g { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; }
-  .call { font: 750 clamp(28px, 3.2vw, 46px)/1.1 'Archivo Variable', sans-serif; font-variation-settings: 'wdth' 112; letter-spacing: -.02em; }
-  .call span { display: block; }
-  .ask :global(input:not([type=hidden]):not(.cf-trap)), .ask :global(textarea) { background: #fff; border: 2px solid #5f7380; }
-  .ask :global(.cf-f span) { font-weight: 650; }
-  .ask :global(.cf-need) { font-weight: 700; color: var(--blue); font-size: 20px; }
-  .ask :global(.cf-send) { min-height: 64px; font-size: 20px; justify-self: stretch; }
-  .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
-  .lists h2 { padding-bottom: 14px; border-bottom: 4px solid var(--blue); }
-  .lists div + div h2 { border-color: var(--dark); }
-  .lists li a { display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 72px; padding: 12px 4px; border-bottom: 1px solid var(--line); text-decoration: none; }
-  .lists li a:hover { background: var(--row); }
-  .lists h3 { font-size: clamp(18px, 1.6vw, 22px); font-weight: 650; line-height: 1.25; font-stretch: normal; }
-  .lists span { font-size: 24px; color: var(--blue); }
-  .who { background: var(--row); }
-  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-  .g2 h2 { margin-bottom: 18px; }
-  .g2 :global(img), .g2 :global(video) { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
-  .g2 :global(.wf) { object-position: 72% 50%; }
-  @media (max-width: 900px) { .g, .g2 { grid-template-columns: 1fr; gap: 28px; } }
-  @media (max-width: 760px) { .lists { grid-template-columns: 1fr; gap: 40px; } .pick { grid-template-columns: 1fr; } .pick :global(img) { height: 21vh; min-height: 130px; } }
+  .sec.w { padding-left: clamp(18px, 3vw, 40px); padding-right: clamp(18px, 3vw, 40px); }
+  .hero { padding-top: clamp(20px, 2.6vw, 40px); min-height: min(calc(100svh - 80px - var(--vb, 0px)), 1000px); display: flex; flex-direction: column; }
+  .hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 40px; } .hd h1 { font-size: clamp(42px, 7.2vw, 116px); line-height: .9; letter-spacing: -.045em; } .hd p { font: 600 clamp(18px, 1.6vw, 24px)/1.3 'Archivo Variable', sans-serif; } .hd span { display: block; }
+  .pick { flex: 1; display: flex; gap: 14px; margin-top: clamp(20px, 2.4vw, 36px); min-height: 380px; }
+  .pick a { position: relative; isolation: isolate; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: var(--r); color: #fff; text-decoration: none; transition: flex-grow .55s cubic-bezier(.2, .7, .2, 1); --focus: var(--blue); }
+  .pick a:is(:hover, :focus-visible) { flex-grow: 1.45; } .pick :global(img) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; } .pick a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #17466dfa 14%, #17466dc7 38%, #17466d00 74%); } .pick a.locate::before { background: linear-gradient(0deg, #0a1c29fa 14%, #0a1c29c7 38%, #0a1c2900 74%); }
+  .lab { position: absolute; left: clamp(18px, 2.4vw, 38px); right: 110px; bottom: clamp(18px, 2.2vw, 34px); font: 800 clamp(29px, 4.3vw, 68px)/.95 'Archivo Variable', sans-serif; font-variation-settings: 'wdth' 112; letter-spacing: -.035em; max-width: 6.2em; }
+  .go { position: absolute; right: clamp(16px, 2vw, 32px); bottom: clamp(16px, 2vw, 32px); width: 72px; height: 72px; border-radius: 50%; background: #fff; color: var(--blue); display: grid; place-items: center; transition: scale .3s; } .pick a:hover .go { scale: 1.12; } .pick a[data-on] .go { background: #0e2636; color: #fff; box-shadow: 0 0 0 4px #fff; }
+  .ask { background: var(--blue); color: #fff; --focus: #fff; margin-top: clamp(44px, 6vw, 90px); padding: clamp(48px, 7vw, 110px) 0; scroll-margin-top: 80px; } .g { display: grid; grid-template-columns: 1fr 1fr; gap: 48px clamp(40px, 6vw, 100px); align-items: start; }
+  .call { font: 800 clamp(38px, 5vw, 80px)/.96 'Archivo Variable', sans-serif; font-variation-settings: 'wdth' 112; letter-spacing: -.04em; position: sticky; top: 120px; } .call span { display: block; }
+  .card { background: var(--card); color: var(--tx); border-radius: var(--r); padding: clamp(22px, 3vw, 48px); } .ask :global(input:not([type=hidden]):not(.cf-trap)), .ask :global(textarea) { background: var(--field); border: 1.5px solid var(--fl); border-radius: 12px; } .ask :global(.cf-f span) { font-weight: 650; } .ask :global(.cf-need) { font-weight: 700; color: var(--acc); font-size: 21px; } .ask :global(.cf-send) { min-height: 66px; font-size: 20px; justify-self: stretch; }
+  .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(clamp(190px, 18vw, 290px), auto); gap: 14px; grid-template-areas: 'con con mar mar' 'con con sub gpr' 'top pip pip dro' 'top gis gis dro'; }
+  .b-construction { grid-area: con; } .b-marking { grid-area: mar; --tb: var(--blue); --fg: #fff; } .b-subsurface { grid-area: sub; } .b-gpr { grid-area: gpr; --tb: var(--dark); --fg: #fff; } .b-topo { grid-area: top; } .b-pipeline { grid-area: pip; } .b-drone { grid-area: dro; } .b-gis { grid-area: gis; --tb: var(--gis); }
+  .bento a { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: 100%; padding: clamp(16px, 1.7vw, 28px); padding-right: 60px; border-radius: var(--r); overflow: hidden; background: var(--tb, var(--row)); color: var(--fg, var(--tx)); text-decoration: none; } .bento .ph a { color: #fff; background: var(--dark); }
+  .bento :global(img) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: scale .8s cubic-bezier(.2, .7, .2, 1); } .bento .ph a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #0a1c29eb, #0a1c29a6 34%, #0a1c2900 72%); }
+  .bento a:hover :global(img) { scale: 1.06; } .bento svg { position: absolute; right: clamp(14px, 1.4vw, 24px); top: clamp(14px, 1.4vw, 24px); transition: translate .25s; } .bento .ph svg { background: #fff; color: var(--dark); border-radius: 50%; padding: 9px; width: 46px; height: 46px; } .bento a:hover svg { translate: 4px -4px; }
+  .bento h3 { font-size: clamp(20px, 1.75vw, 28px); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; } .b-construction h3, .b-marking h3, .b-pipeline h3, .b-gis h3 { font-size: clamp(24px, 2.9vw, 46px); line-height: 1; letter-spacing: -.03em; } .bento a:is(:hover, :focus-visible) h3 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .who { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(30px, 5vw, 80px); align-items: center; padding-top: 0; } .who h2, .prj h2 { font-size: clamp(36px, 4.6vw, 74px); line-height: .95; letter-spacing: -.04em; } .who h2 { margin-bottom: 26px; } .who :global(img) { width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: 26% 50%; border-radius: var(--r); }
+  .prj { background: var(--row); padding: clamp(48px, 6vw, 96px) 0; } .prj header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 30px; } .prj ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; } .prj :global(img) { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: var(--r); } .prj p { margin-top: 12px; font: 650 18px/1.25 'Archivo Variable', sans-serif; }
+  .med { display: grid; grid-template-columns: 7fr 5fr; gap: 14px; } .med :global(img), .med :global(video) { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r); } .med :global(video) { aspect-ratio: 16/9; } .med :global(.wf) { object-position: 73% 50%; }
+  @media (max-width: 900px) { .g, .who, .med { grid-template-columns: minmax(0, 1fr); } .call { position: static; } .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'con con' 'mar mar' 'sub gpr' 'pip pip' 'top dro' 'gis gis'; grid-auto-rows: minmax(190px, auto); } .prj ul { grid-template-columns: 1fr 1fr; } .med :global(.wf) { aspect-ratio: 16/10; } }
+  @media (max-width: 760px) { .bento h3 { font-size: 19px; } .bento a { padding-right: 14px; padding-top: 70px; } .hero { min-height: calc(100svh - 82px - 58px - var(--vb, 0px)); } .pick { flex-direction: column; gap: 10px; } .pick a:is(:hover, :focus-visible) { flex-grow: 1; } .go { width: 56px; height: 56px; } .lab { right: 86px; max-width: none; } }
 </style>

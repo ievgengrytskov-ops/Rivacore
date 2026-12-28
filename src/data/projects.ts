@@ -1,5 +1,5 @@
 import type { PhotoId } from './photos';
-export const projects = { h1: 'Projects', mapTitle: 'Across Canada', clientsTitle: 'Clients' };
+export const projects = { h1: 'Projects', mapTitle: 'Across Canada', clientsTitle: 'Clients', all: 'All projects' };
 /** Order follows the gallery on the current site. Two photos have no title there: the owner still has to name them. */
 export const gallery: { photo: PhotoId; title?: string; notes?: string[] }[] = [
   { photo: 'air-canada-park', title: 'Air Canada Park' },

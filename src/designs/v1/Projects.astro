@@ -27,16 +27,16 @@ import { projects as p, gallery, clients } from '../../data/projects';
   .sched li { break-inside: avoid; border-top: 1px solid var(--hair); }
   .sched a { display: flex; gap: 12px; align-items: center; padding: 8px 0; text-decoration: none; }
   .sched a:hover { color: var(--blue); }
-  .head :global(.map) { --map-land: #dce8ef; align-self: center; }
+  .head :global(.map) { --map-land: var(--map); align-self: center; }
   .views { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-bottom: 1px solid var(--ink); }
-  .v { grid-column: span 3; padding: 10px 10px 0; border-bottom: 1px solid var(--ink); border-right: 1px solid var(--ink); display: flex; flex-direction: column; scroll-margin-top: 80px; }
+  .v { grid-column: span 3; padding: 0; border-bottom: 1px solid var(--ink); border-right: 1px solid var(--ink); display: flex; flex-direction: column; scroll-margin-top: 80px; }
   .v :global(img) { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
   .v1, .v5, .v7, .v8, .v9, .v10, .v12, .v13, .v14 { grid-column: span 2; }
   .v1 :global(img), .v5 :global(img), .v7 :global(img), .v8 :global(img), .v9 :global(img), .v10 :global(img) { aspect-ratio: 4/5; }
   .v2, .v6, .v11 { grid-column: span 4; } .v2 :global(img), .v6 :global(img), .v11 :global(img) { height: 100%; aspect-ratio: auto; min-height: 0; flex: 1; }
   .v3, .v15 { grid-column: span 6; } .v3 :global(img) { aspect-ratio: 1536/595; } .v15 :global(img) { aspect-ratio: 2/1; }
   .v4 { grid-column: span 6; } .v4 :global(img) { aspect-ratio: 16/9; }
-  figcaption { display: flex; gap: 14px; align-items: center; min-height: 62px; padding: 12px 4px; }
+  figcaption { display: flex; gap: 14px; align-items: center; min-height: 66px; padding: 14px 18px; border-top: 1px solid var(--ink); }
   figcaption h2 { font-size: 18px; letter-spacing: 0; line-height: 1.3; }
   figcaption p { font: 400 14.5px/1.5 var(--mono); }
   .sec :global(.cl) { margin-top: 28px; }

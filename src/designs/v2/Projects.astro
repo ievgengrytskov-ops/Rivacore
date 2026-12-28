@@ -1,19 +1,18 @@
 ---
 import Layout from './Layout.astro';
-import Edge from './Edge.astro';
+import Soil from './Soil.astro';
 import Photo from '../../components/Photo.astro';
 import CanadaMap from '../../components/CanadaMap.astro';
 import Logos from '../../components/Logos.astro';
 import { projects as p, gallery, clients } from '../../data/projects';
 const cut = [gallery.slice(0, 5), gallery.slice(5, 10), gallery.slice(10)];
-const soil = ['topsoil', 'subsoil', 'clay'], fills = ['#33261c', '#4a3627', '#5d4430'];
 const layers = [{ id: 'surface', label: 'Surface' }, { id: 'l1', label: '1–5' }, { id: 'l2', label: '6–10' }, { id: 'l3', label: '11–15' }, { id: 'clients', label: p.clientsTitle }];
 ---
 <Layout page="projects" layers={layers}>
   <section class="surface" id="surface"><h1>{p.h1}</h1><CanadaMap class="map" /></section>
   {cut.map((g, i) => (
-    <section class={`layer core ${soil[i]}`} id={`l${i + 1}`}>
-      <Edge fill={fills[i]!} flip={i === 1} />
+    <section class="layer core" id={`l${i + 1}`}>
+      <Soil n={([1, 2, 3] as const)[i]!} />
       {g.map((x, k) => (
         <figure class:list={[(i * 5 + k) % 2 ? 'r' : 'l']}><Photo id={x.photo} sizes="(max-width:760px) 88vw, 40vw" max={1500} />
           <figcaption>{x.title && <h2>{x.title}</h2>}{x.notes?.map((n) => <p>{n}</p>)}</figcaption></figure>
@@ -23,16 +22,16 @@ const layers = [{ id: 'surface', label: 'Surface' }, { id: 'l1', label: '1–5' 
   <section class="cl" id="clients"><h2>{p.clientsTitle}</h2><Logos items={clients} /></section>
 </Layout>
 <style>
-  .surface { color: var(--dark); padding: 120px clamp(18px, 4vw, 60px) 70px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 30px; --focus: #1f1711; }
-  .surface :global(.map) { --map-land: #a9bbc3; --map-pin: #1f1711; }
-  .core { padding: 90px clamp(18px, 9vw, 150px); }
+  .surface { color: var(--skt); padding: 120px clamp(18px, 4vw, 60px) 70px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 30px; --focus: var(--skt); }
+  .surface :global(.map) { --map-land: var(--land); --map-pin: var(--pin); --map-pin-fill: var(--pinf); }
+  .core { padding: 130px clamp(18px, 9vw, 150px) 170px; }
   /* the core sample: one striped column down the middle */
-  .core::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 21px); width: 42px; background: repeating-linear-gradient(#caa57d 0 70px, #a67f58 70px 122px, #8b6646 122px 210px, #d9c0a0 210px 236px); border: 3px solid #1f1711; border-width: 0 3px; }
+  .core::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 21px); width: 42px; background: linear-gradient(90deg, #000000a6, #fff0 26%, #ffffff40 40%, #fff0 58%, #000000b3), repeating-linear-gradient(#caa57d 0 70px, #a67f58 70px 122px, #8b6646 122px 210px, #d9c0a0 210px 236px); border: 3px solid #1f1711; border-width: 0 3px; box-shadow: 14px 0 22px #0a0604a6; }
   figure { width: calc(50% - 74px); margin-bottom: -60px; } figure.r { margin-left: auto; } figure:last-child { margin-bottom: 0; }
-  figure::before { content: ''; position: absolute; top: 60px; height: 3px; width: 53px; background: #fff; } .l::before { left: 100%; } .r::before { right: 100%; }
-  figure :global(img) { width: 100%; max-height: 720px; object-fit: cover; }
+  figure::before { content: ''; position: absolute; top: 60px; height: 3px; width: 53px; background: var(--tx); } .l::before { left: 100%; } .r::before { right: 100%; }
+  figure :global(img) { width: 100%; max-height: 720px; object-fit: cover; box-shadow: var(--sh); }
   figcaption h2 { font-size: clamp(28px, 2.9vw, 46px); line-height: 1; margin-top: 16px; } figcaption p { margin-top: 6px; }
-  .cl { background: #fff; color: var(--dark); padding: 70px clamp(18px, 4vw, 60px); position: relative; } .cl h2 { margin-bottom: 34px; }
+  .cl { background: #fff; color: var(--dark); padding: 70px clamp(18px, 4vw, 60px) 134px; position: relative; } .cl h2 { margin-bottom: 34px; }
   .cl :global(.logos) { justify-content: flex-start; }
   @media (max-width: 760px) { .surface { grid-template-columns: 1fr; padding-top: 100px; } .core { padding: 60px 18px 60px 52px; } .core::after { left: 14px; width: 22px; } figure, figure.r { width: 100%; margin: 0 0 40px; } .l::before, .r::before { left: -16px; right: auto; width: 16px; } }
 </style>

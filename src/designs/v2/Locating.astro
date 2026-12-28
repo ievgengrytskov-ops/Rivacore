@@ -1,7 +1,7 @@
 ---
 import Layout from './Layout.astro';
 import Mains from './Mains.astro';
-import Edge from './Edge.astro';
+import Soil from './Soil.astro';
 import Photo from '../../components/Photo.astro';
 import Compare from '../../components/Compare.astro';
 import ContactForm from '../../components/ContactForm.astro';
@@ -18,8 +18,8 @@ const layers = [{ id: 'surface', label: 'Surface' }, { id: 'public', label: 'Pub
   <div class="ground">
     <Mains />
     {[l.public, l.private].map((s, i) => (
-      <section class={`layer ${i ? 'subsoil' : 'topsoil'}`} id={i ? 'private' : 'public'}>
-        <Edge fill={i ? '#4a3627' : '#33261c'} flip={!!i} />
+      <section class="layer" id={i ? 'private' : 'public'}>
+        <Soil n={i ? 2 : 1} />
         <div class="grid">
           <div class="txt"><h2>{s.title}</h2><p>{s.text}</p><p class="lead">{s.lead}</p>
             <ul class="taps">{s.items.map((it) => <li>{it.lines.map((u, k) => <span class={`tap ${cls[u]}`} style={`--k:${k}`} aria-hidden="true"></span>)}<h3>{it.text}</h3></li>)}</ul></div>
@@ -28,23 +28,23 @@ const layers = [{ id: 'surface', label: 'Surface' }, { id: 'public', label: 'Pub
         </div>
       </section>
     ))}
-    <section class="layer clay" id="contact"><Edge fill="#5d4430" /><ContactForm page="Utility Locating" /></section>
+    <section class="layer" id="contact"><Soil n={3} /><div class="pan"><ContactForm page="Utility Locating" /></div></section>
   </div>
 </Layout>
 <style>
-  .surface { color: var(--dark); padding: 130px clamp(18px, 4vw, 60px) 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 26px 60px; align-items: end; --focus: #1f1711; }
+  .surface { color: var(--skt); padding: 130px clamp(18px, 4vw, 60px) 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 26px 60px; align-items: end; --focus: var(--skt); }
   .surface h1 { font-size: clamp(58px, 9vw, 140px); }
-  .wide { grid-column: 1 / -1; margin: 14px calc(-1 * clamp(18px, 4vw, 60px)) 0; } .wide :global(img) { width: 100%; height: clamp(240px, 46vh, 560px); object-fit: cover; }
+  .wide { grid-column: 1 / -1; margin: 14px calc(-1 * clamp(18px, 4vw, 60px)) 0; } .wide :global(img) { width: 100%; height: clamp(280px, 56vh, 680px); object-fit: cover; }
   .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 60px; align-items: start; }
   .txt h2 { margin-bottom: 22px; } .lead { margin: 24px 0 10px; font-weight: 700; }
-  .taps li { position: relative; padding: 16px 0; border-top: 1px solid #876a50; min-height: 68px; display: flex; align-items: center; }
+  .taps li { position: relative; padding: 16px 0; border-top: 1px solid var(--line); min-height: 68px; display: flex; align-items: center; }
   .taps h3 { font: 700 clamp(23px, 1.9vw, 30px)/1.1 var(--disp); }
-  .tap { position: absolute; top: calc(50% - 3px + var(--k) * 12px); right: calc(100% + 8px); height: 6px; background: var(--col); width: calc(var(--gut) * (1 - var(--at)) + 32px); }
-  .tap::after { content: ''; position: absolute; right: -4px; top: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--col); }
+  .tap { position: absolute; top: calc(50% - 3px + var(--k) * 12px); right: calc(100% + 16px); height: 9px; border-radius: 5px; background: linear-gradient(#ffffff80, #fff0 34%, #0000008c) var(--col); box-shadow: 0 5px 8px #0a0604b3; width: calc(var(--gut) * (1 - var(--at)) + 24px); }
+  .tap::after { content: ''; position: absolute; right: -7px; top: -5px; width: 19px; height: 19px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffffa6, #fff0 45%, #0006) var(--col); }
   .tap.e { --col: var(--e); --at: .16; } .tap.g { --col: var(--g); --at: .32; } .tap.c { --col: var(--c); --at: .48; } .tap.wa { --col: var(--wa); --at: .64; } .tap.s { --col: var(--s); --at: .8; }
-  .fig { display: grid; gap: 20px; } .fig :global(img) { width: 100%; } .fig :global(.cmp-title) { font: 700 24px/1.2 var(--disp); margin-bottom: 10px; }
+  .fig { display: grid; gap: 20px; } .fig :global(img) { width: 100%; } .fig :global(.cmp-stage), .fig > :global(.pic img), .lg { box-shadow: var(--sh); } .fig :global(.cmp-title) { font: 700 24px/1.2 var(--disp); margin-bottom: 10px; }
   .lg { background: #fff; color: var(--dark); padding: 18px 20px; } .lg h3 { font: 800 24px/1.2 var(--disp); margin-bottom: 8px; }
   .lg li { display: flex; gap: 12px; align-items: center; padding: 3px 0; font-size: 16.5px; } .lg i { flex: none; width: 34px; height: 8px; border: 1px solid #6b6b6b; }
   @media (max-width: 1080px) { .surface, .grid { grid-template-columns: 1fr; } }
-  @media (max-width: 760px) { .tap { height: 3px; right: calc(100% + 3px); width: calc(var(--gut) * (1 - var(--at)) + 11px); } .tap::after { width: 9px; height: 9px; top: -3px; } .surface { padding-top: 100px; } }
+  @media (max-width: 760px) { .tap { height: 4px; right: calc(100% + 3px); width: calc(var(--gut) * (1 - var(--at)) + 11px); } .tap::after { width: 9px; height: 9px; top: -3px; } .surface { padding-top: 100px; } }
 </style>

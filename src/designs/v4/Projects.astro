@@ -21,9 +21,9 @@ import { projects as p, gallery, clients } from '../../data/projects';
 <style>
   .vw { display: grid; grid-template-columns: minmax(270px, 1fr) 3fr; } aside { position: sticky; top: 0; align-self: start; height: calc(100vh - 64px); overflow: auto; padding: 100px 0 20px; border-right: 1px solid var(--ln); }
   aside h1 { font-size: clamp(42px, 4.6vw, 74px); padding: 0 clamp(18px, 3vw, 44px) 22px; } aside a { display: block; padding: 9px clamp(18px, 3vw, 44px); text-decoration: none; font: 400 17px/1.3 var(--disp); border-left: 4px solid transparent; } aside a:hover { background: var(--pan); } aside a[data-on] { border-color: var(--cy); background: var(--pan); } aside a:focus-visible { outline-offset: -3px; }
-  figure { position: relative; border-bottom: 1px solid var(--ln); background: #05090d; } figure :global(img) { width: 100%; height: auto; max-height: calc(100vh - 64px); object-fit: contain; }
+  figure { position: relative; border-bottom: 1px solid var(--ln); background: color-mix(in srgb, var(--bg) 60%, #05090d); } figure :global(img) { width: 100%; height: auto; max-height: calc(100vh - 64px); object-fit: contain; }
   figcaption { padding: 16px 22px 22px; background: var(--bg); } figcaption h2 { font-size: clamp(21px, 1.9vw, 28px); } figcaption p { color: var(--mut); }
-  .mp { padding: clamp(50px, 7vw, 100px) clamp(18px, 14vw, 240px); border-top: 1px solid var(--ln); border-bottom: 1px solid var(--ln); --map-land: #1d3344; --map-pin: #d9e7c8; --map-pin-fill: #225781; }
+  .mp { padding: clamp(50px, 7vw, 100px) clamp(18px, 14vw, 240px); border-top: 1px solid var(--ln); border-bottom: 1px solid var(--ln); --map-land: var(--land); --map-pin: var(--pin); --map-pin-fill: #225781; }
   .cl h2 { padding: 50px clamp(18px, 3vw, 44px) 24px; }
   @media (max-width: 900px) { .vw { grid-template-columns: 1fr; } aside { position: static; height: auto; border-right: 0; } figure :global(img) { max-height: none; } }
 </style>

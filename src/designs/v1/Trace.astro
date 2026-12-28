@@ -1,0 +1,41 @@
+---
+// First screen: a real aerial photo turns into a line plan traced from the same photo (see DESIGNS.md).
+import Photo from '../../components/Photo.astro';
+import { home } from '../../data/home';
+import { site, needs } from '../../data/site';
+---
+<section class="trace" data-trace>
+  <Photo id="dam-aerial" sizes="(max-width:1020px) 100vw, 84vw" eager class="t-img" />
+  <div class="t-plan"><Photo id="dam-plan" sizes="(max-width:1020px) 100vw, 84vw" eager class="t-img on-light" /><Photo id="dam-plan-dark" sizes="(max-width:1020px) 100vw, 84vw" class="t-img on-dark" /></div>
+  <span class="t-bar" aria-hidden="true"></span>
+  <input class="t-range" type="range" min="0" max="100" value="40" aria-label="Move the divider between the aerial photo and the plan drawn from it" hidden />
+  <div class="cart">
+    <h1>{home.h1}</h1>
+    <p>{site.taglineLines.map((l) => <span>{l}</span>)}</p>
+    <div class="cta"><a class="btn" href="#contact" data-pick="survey">{needs.survey}</a><a class="btn alt" href="#contact" data-pick="locate">{needs.locate}</a></div>
+  </div>
+</section>
+<script>
+  const el = document.querySelector<HTMLElement>('[data-trace]');
+  if (el) {
+    const r = el.querySelector<HTMLInputElement>('.t-range')!, put = (v: number) => { el.classList.add('held'); el.style.setProperty('--x', `${v}%`); };
+    r.hidden = false; r.addEventListener('input', () => put(Number(r.value)));
+    // with a mouse the divider simply follows the pointer
+    el.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || (e.target as Element).closest('.cart')) return; const b = el.getBoundingClientRect(), v = Math.round(((e.clientX - b.left) / b.width) * 1000) / 10; r.value = String(v); put(v); });
+  }
+</script>
+<style>
+  @property --x { syntax: '<percentage>'; inherits: true; initial-value: 40%; }
+  .trace { --x: 40%; position: relative; height: calc(100vh - 62px); height: calc(100svh - 62px - var(--vb, 0px)); min-height: 560px; max-height: 1200px; overflow: hidden; background: #cfd9db; animation: wipe 1.2s .2s cubic-bezier(.65, 0, .2, 1) backwards; border-bottom: 1px solid var(--ink); }
+  .trace:not(.held) { transition: --x .4s; } @keyframes wipe { from { --x: 100%; } }
+  .trace :global(.t-img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  .t-plan { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--x)); background: var(--paper); }
+  .t-bar { position: absolute; inset: 0 auto 0 var(--x); width: 2px; margin-left: -1px; background: var(--btn); box-shadow: 0 0 0 1px #fff; }
+  .t-bar::after { content: ''; position: absolute; left: 50%; top: 32%; translate: -50% -50%; width: 52px; height: 52px; border-radius: 50%; background: var(--btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52' fill='none' stroke='white' stroke-width='2.4'%3E%3Cpath d='M20 18l-8 8 8 8M32 18l8 8-8 8'/%3E%3C/svg%3E"); box-shadow: 0 0 0 2px #fff; }
+  .t-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; } .trace:has(.t-range:focus-visible) .t-bar::after { outline: 3px solid var(--ink); outline-offset: 4px; }
+  .cart { position: absolute; left: 0; bottom: 0; background: var(--paper); border: 1px solid var(--ink); border-width: 1px 1px 0 0; padding: clamp(22px, 2.6vw, 42px); width: min(100%, 560px); }
+  .cart h1 { font-size: clamp(46px, 6vw, 100px); line-height: .92; letter-spacing: -.05em; } .cart p { margin: 18px 0 26px; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.35; } .cart p span { display: block; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; } .alt { background: var(--alt); color: var(--alt-tx); } .alt:hover { background: var(--btn); color: #fff; }
+  @media (max-width: 1020px) { .trace { height: calc(100svh - 90px - var(--vb, 0px)); } .cart { width: 100%; border-right: 0; } .t-bar::after { top: 26%; } }
+  @media (max-width: 480px) { .cta .btn { flex: 1; padding: 0 10px; white-space: nowrap; } }
+</style>

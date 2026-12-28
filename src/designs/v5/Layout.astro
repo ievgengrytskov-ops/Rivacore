@@ -4,6 +4,7 @@ import '@fontsource-variable/source-sans-3/wght.css';
 import Base from '../../layouts/Base.astro';
 import Logo from '../../components/Logo.astro';
 import Logos from '../../components/Logos.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
 import { nav, offices, partners, form, needs, type PageKey } from '../../data/site';
 import { href } from '../../lib/url';
 interface Props { page: PageKey; }
@@ -13,10 +14,11 @@ const to = (n: string) => (page === 'home' || page === 'locating' ? `?need=${n}#
 ---
 <Base page={page} preview>
   <header class="top"><div class="w top-in">
-    <a href={href(b, 'home')} class="logo"><Logo width={190} /></a>
+    <a href={href(b, 'home')} class="logo"><Logo auto width={190} /></a>
     <nav class="nav" aria-label="Main"><ul>
       {nav.filter((n) => n.page !== 'home').flatMap((n) => n.children ?? [n]).map((n) => <li><a href={href(b, n.page)} aria-current={n.page === page ? 'page' : undefined}>{n.label}</a></li>)}
     </ul></nav>
+    <ThemeToggle class="tg" />
     <a class="btn cta" href={page === 'projects' ? `${b}/#contact` : '#contact'}>{form.title}</a>
     <details class="menu"><summary>Menu</summary><nav aria-label="Menu"><ul>{nav.flatMap((n) => n.children ?? [n]).map((n) => <li><a href={href(b, n.page)} aria-current={n.page === page ? 'page' : undefined}>{n.label}</a></li>)}</ul></nav></details>
   </div></header>
@@ -31,40 +33,41 @@ const to = (n: string) => (page === 'home' || page === 'locating' ? `?need=${n}#
   if (document.querySelector('form[data-contact]')) document.querySelectorAll<HTMLAnchorElement>('[data-pick]').forEach((a) => (a.href = '#contact'));
 </script>
 <style is:global>
-  :root { --blue: #225781; --dark: #0e2636; --row: #eef3f6; --line: #c4d0d7; --grey: #4b5c67; }
-  body { background: #fff; color: var(--dark); font: 400 18px/1.55 'Source Sans 3 Variable', sans-serif; }
-  .w { max-width: 1320px; margin: 0 auto; padding: 0 clamp(18px, 3vw, 40px); }
+  :root { --blue: #225781; --dark: #0e2636; --row: #eef3f6; --line: #c4d0d7; --grey: #4b5c67; --bg: #fff; --tx: #0e2636; --btn: #225781; --acc: #225781; --hv: #0e2636; --hv-tx: #fff; --card: #fff; --field: #fff; --fl: #6a7d89; --gis: #cfdfea; --land: #c9d3d8; --r: clamp(16px, 1.6vw, 26px); }
+  [data-theme=dark] { --bg: #0b1a26; --tx: #e8f0f5; --row: #142b3c; --line: #355063; --grey: #b2c3ce; --btn: #2c6ea3; --acc: #97c7e8; --hv: #e8f0f5; --hv-tx: #0b1a26; --card: #102433; --field: #0b1a26; --fl: #7f97a8; --gis: #21495f; --land: #2b4657; --focus: #97c7e8; }
+  body { background: var(--bg); color: var(--tx); font: 400 18px/1.55 'Source Sans 3 Variable', sans-serif; }
+  .w { max-width: 1600px; margin: 0 auto; padding: 0 clamp(18px, 3vw, 40px); }
   h1, h2, h3, .btn, .cf-send, .dock a { font-family: 'Archivo Variable', sans-serif; font-stretch: semi-expanded; }
-  h1 { font-size: clamp(34px, 4.4vw, 60px); line-height: 1.02; font-weight: 800; letter-spacing: -.025em; }
-  h2 { font-size: clamp(25px, 2.5vw, 36px); line-height: 1.12; font-weight: 750; letter-spacing: -.015em; }
-  .top { border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fff; z-index: 20; }
+  h1 { font-size: clamp(42px, 6vw, 96px); line-height: .93; font-weight: 800; letter-spacing: -.045em; }
+  h2 { font-size: clamp(28px, 3vw, 48px); line-height: 1.02; font-weight: 780; letter-spacing: -.03em; }
+  .top { border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 20; } .tg { flex: none; border-radius: 14px; } .tg:hover { background: var(--row); } .top-in { gap: 14px !important; }
   .top-in { display: flex; align-items: center; gap: 28px; min-height: 80px; }
   .logo { flex: none; } .nav { margin-left: auto; }
   .nav ul { display: flex; gap: 4px; }
   .nav a { display: block; padding: 14px 12px; text-decoration: none; font-weight: 600; font-size: 17px; }
-  .nav a:hover, .nav [aria-current] { color: var(--blue); box-shadow: inset 0 -3px var(--blue); }
-  .btn, .cf-send { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 28px; background: var(--blue); color: #fff; font-weight: 700; font-size: 17px; text-decoration: none; border: 0; }
-  .btn:hover, .cf-send:hover { background: var(--dark); }
+  .nav a:hover, .nav [aria-current] { color: var(--acc); background: var(--row); border-radius: 12px; }
+  .btn, .cf-send { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 28px; background: var(--btn); color: #fff; font-weight: 700; font-size: 17px; text-decoration: none; border: 0; border-radius: 14px; }
+  .btn:hover, .cf-send:hover { background: var(--hv); color: var(--hv-tx); }
   .menu { display: none; }
   .sec { padding: clamp(44px, 6vw, 88px) 0; }
   .prose p + p { margin-top: 1em; } .prose { max-width: 66ch; }
   .foot { background: var(--dark); color: #fff; --focus: #fff; }
   .off { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; padding: 52px 0; }
   .off h2 { font-size: 17px; letter-spacing: 0; margin-bottom: 6px; } .off address { font-size: 16.5px; }
-  .pw { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .pw { background: #fff; color: var(--dark); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .logos { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px 44px; padding: 30px 0; }
   .logos img { width: auto; height: auto; max-height: 54px; max-width: 170px; }
   .dock { display: none; }
   @media (max-width: 1120px) {
-    .nav { display: none; } .menu { display: block; } .cta { margin-left: auto; }
-    .menu summary { list-style: none; cursor: pointer; font: 700 17px/56px 'Archivo Variable', sans-serif; padding: 0 16px; border: 2px solid var(--dark); }
+    .nav { display: none; } .menu { display: block; } .tg { margin-left: auto; }
+    .menu summary { list-style: none; cursor: pointer; font: 700 17px/56px 'Archivo Variable', sans-serif; padding: 0 18px; background: var(--row); border-radius: 14px; }
     .menu summary::-webkit-details-marker { display: none; }
-    .menu nav { position: absolute; left: 0; right: 0; top: 100%; background: #fff; border-bottom: 3px solid var(--blue); padding: 0 clamp(18px, 3vw, 40px) 18px; }
+    .menu nav { position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); border-bottom: 3px solid var(--btn); padding: 0 clamp(18px, 3vw, 40px) 18px; }
     .menu a { display: block; padding: 15px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 600; font-size: 19px; }
     .off { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
   }
   @media (max-width: 640px) {
-    .cta { display: none; } .menu { margin-left: auto; } .logo img { width: 150px; }
+    .cta { display: none; } .tg { margin-left: auto; } .logo img { width: 150px; }
     .dock { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; z-index: 15; border-top: 2px solid #fff; }
     .dock a { display: grid; place-items: center; min-height: 58px; background: var(--blue); color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; font-stretch: normal; --focus: #fff; outline-offset: -5px; }
     .dock a + a { background: var(--dark); border-left: 2px solid #fff; }

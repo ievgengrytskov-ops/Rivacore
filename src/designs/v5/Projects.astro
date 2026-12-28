@@ -17,12 +17,11 @@ import { form } from '../../data/site';
 </Layout>
 <style>
   .head { padding-top: 48px; padding-bottom: 28px; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-  .grid li { border: 1px solid var(--line); border-width: 0 1px 1px 0; }
-  .grid :global(img) { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
-  figcaption { padding: 16px 18px 20px; } figcaption h2 { font-size: 19px; font-stretch: normal; line-height: 1.3; letter-spacing: 0; } figcaption p { font-size: 16.5px; color: var(--grey); margin-top: 4px; }
-  .mapsec { background: var(--row); margin-top: 72px; } .mg { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; align-items: center; } .mg .btn { margin-top: 24px; }
-  .sec :global(.cl) { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0; margin-top: 24px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 14px; }
+  .grid :global(img) { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--r); }
+  figcaption { padding: 14px 4px 0; } figcaption h2 { font-size: 21px; font-stretch: normal; line-height: 1.3; letter-spacing: 0; } figcaption p { font-size: 16.5px; color: var(--grey); margin-top: 4px; }
+  .mapsec { --map-land: var(--land); background: var(--row); margin-top: 72px; } .mg { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; align-items: center; } .mg .btn { margin-top: 24px; }
+  .sec :global(.cl) { background: #fff; border-radius: var(--r); overflow: hidden; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0; margin-top: 24px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
   .sec :global(.cl li) { display: grid; place-items: center; height: 128px; padding: 16px; border: 1px solid var(--line); border-width: 0 1px 1px 0; }
   .sec :global(.cl img) { max-width: 100%; }
   @media (max-width: 1000px) { .grid { grid-template-columns: 1fr 1fr; } .mg { grid-template-columns: 1fr; } }

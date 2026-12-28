@@ -4,7 +4,15 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css
 const isFile = (p) => stat(p).then((s) => s.isFile(), () => false);
 const redirects = Object.fromEntries((await readFile('dist/_redirects', 'utf8')).trim().split('\n').map((l) => l.trim().split(/\s+/)).map(([a, b, c]) => [a, [b, +c]]));
 const cache = new Map();
+// The same vote rules as worker/index.ts, kept in memory: only for local checks. Start with "novotes" to see the site without the service.
+const votes = new Map(), noVotes = process.argv[3] === 'novotes';
+const tally = (v) => ({ counts: Object.fromEntries(['v1', 'v2', 'v3', 'v4', 'v5'].map((d) => [d, [...votes.values()].filter((s) => s.has(d)).length])), mine: [...(votes.get(v) ?? [])].sort() });
 createServer(async (q, r) => {
+  if (q.url.startsWith('/api/votes') && !noVotes) {
+    const send = (o) => { r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); r.end(JSON.stringify(o)); };
+    if (q.method === 'GET') return send(tally(new URL(q.url, 'http://x').searchParams.get('voter')));
+    let t = ''; for await (const c of q) t += c; const { voter, design, on } = JSON.parse(t), s = votes.get(voter) ?? new Set(); on ? s.add(design) : s.delete(design); votes.set(voter, s); return send(tally(voter));
+  }
   const path = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replaceAll('\\', '/');
   if (redirects[path]) { r.writeHead(redirects[path][1], { location: redirects[path][0] }); return r.end(); }
   let f = null; for (const c of [path, path.endsWith('/') ? path + 'index.html' : path + '.html']) if (await isFile(join('dist', c))) { f = join('dist', c); break; }

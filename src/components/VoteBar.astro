@@ -1,0 +1,30 @@
+---
+// Strip above and below each preview: which design this is, the neighbours and the vote button. It is not part of the design itself.
+import { designs } from '../data/designs';
+interface Props { design: string; place: 'top' | 'bottom'; }
+const { design, place } = Astro.props;
+const i = designs.findIndex((d) => d.id === design), d = designs[i]!, n = designs.length;
+const prev = designs[(i + n - 1) % n]!, next = designs[(i + 1) % n]!;
+---
+<section class="vb" aria-label={`Design preview, ${place} of the page`}>
+  <p class="vb-n"><b>{d.name}</b> <span>design {i + 1} of {n}</span></p>
+  <p class="vb-l"><a href={`/${prev.id}/`} aria-label={`Previous design: ${prev.name}`}>‹</a><a href="/">All designs</a><a href={`/${next.id}/`} aria-label={`Next design: ${next.name}`}>›</a></p>
+  <span class="vb-m" data-vote-note role="status"></span>
+  <span class="vb-c" data-count={d.id}></span>
+  <button type="button" data-vote={d.id} data-off="Vote for this design" data-on="You voted" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 10.5l4.6 4.6L17 5.4" fill="none" stroke="currentColor" stroke-width="2.6" /></svg><span data-vote-label>Vote for this design</span></button>
+</section>
+<script>
+  import { initVotes } from '../lib/votes';
+  initVotes();
+</script>
+<style>
+  /* --vb: height of the strip; first screens subtract it so that they still end at the bottom of the window */
+  :global(html) { --vb: 52px; } @media (max-width: 720px) { :global(html) { --vb: 94px; } }
+  .vb { position: relative; z-index: 40; display: flex; align-items: center; gap: 6px 22px; min-height: 52px; padding: 4px 16px; background: #0b1218; color: #fff; font: 400 15px/1.3 system-ui, 'Segoe UI', sans-serif; letter-spacing: 0; --focus: #fff; }
+  .vb-n { white-space: nowrap; } .vb-n b { font-weight: 650; } .vb-n span { color: #b8c6d0; margin-left: 6px; }
+  .vb-l { display: flex; align-items: center; } .vb-l a { display: grid; place-items: center; min-width: 40px; min-height: 40px; text-decoration: none; border-radius: 6px; } .vb-l a:nth-child(2) { padding: 0 6px; text-decoration: underline; text-underline-offset: 4px; } .vb-l a:nth-child(odd) { font-size: 24px; } .vb-l a:hover { background: #24333f; }
+  .vb-m { margin-left: auto; color: #ffd9a0; } .vb-c { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .vb button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 2px solid #fff; border-radius: 8px; background: #fff; color: #0b1218; font: 650 15px/1 system-ui, 'Segoe UI', sans-serif; cursor: pointer; white-space: nowrap; } .vb button[hidden] { display: none; } .vb button svg { display: none; }
+  .vb button:hover { background: #cfe3f2; border-color: #cfe3f2; } .vb button[aria-pressed=true] { background: none; color: #fff; } .vb button[aria-pressed=true] svg { display: block; } .vb button[aria-busy=true] { cursor: progress; }
+  @media (max-width: 720px) { .vb { flex-wrap: wrap; padding: 6px 12px; justify-content: space-between; } .vb-m:empty { display: none; } .vb-m { order: 5; width: 100%; margin: 0; } .vb-l { order: -1; width: 100%; justify-content: space-between; } .vb-n span { display: none; } .vb-c { margin-left: auto; } .vb { gap: 2px 12px; } }
+</style>
