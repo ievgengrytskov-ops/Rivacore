@@ -4,6 +4,7 @@
   "preview_urls": false,
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash" },
-  // the vote counter of the design previews is retired
+  // The test address is deployed from the branch design-options (complete website + design options + voting).
+  // Deploying from here publishes the website alone, without the options and the voting.
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Votes"] }, { "tag": "v2", "deleted_classes": ["Votes"] }]
 }

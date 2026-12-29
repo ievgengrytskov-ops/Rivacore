@@ -8,7 +8,7 @@ Astro, static build, TypeScript strict, plain CSS. Hosting target: Cloudflare Wo
 
 - `src/data/` all texts, once. `src/pages/` the pages, `src/sections/` large page parts, `src/components/` small shared parts, `src/lib/` scripts and WebGL scenes.
 - `render/` sources of the 3D pictures. `CONTENT.md` content exported from the old Wix site, `DESIGNS.md` the design (Russian).
-- The four other design proposals and the voting live in the git branch `design-options`.
+- The five design proposals and the voting live in the git branch `design-options`. The test address is deployed from there: see `scripts/merge-site.mjs` in that branch.
 - Copy `.env.example` to `.env` and set the Web3Forms key to switch the form on.
 - `public/_redirects` old addresses, `public/_headers` caching and noindex for the test address.
 
