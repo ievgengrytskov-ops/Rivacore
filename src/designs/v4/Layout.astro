@@ -66,4 +66,5 @@ const links = flatNav.map((n) => ({ label: n.label, url: href(b, n.page), cur: n
   @media (max-width: 900px) { .tabs { display: none; } .menu { display: block; } .menu summary { list-style: none; cursor: pointer; font: 600 18px/64px var(--disp); padding: 0 24px; border-right: 1px solid var(--ln); } .menu summary::-webkit-details-marker { display: none; }
     .menu nav { position: absolute; left: 0; right: 0; bottom: 100%; background: var(--pan); border-top: 1px solid var(--ln); } .menu a { display: block; padding: 15px 24px; border-bottom: 1px solid var(--ln); font: 500 20px/1.2 var(--disp); text-decoration: none; } .menu [aria-current] { color: var(--cy); }
     .foot tr { display: grid; padding: 14px 0; border-top: 1px solid var(--ln); } .foot th, .foot td { border: 0; padding: 1px 18px; } }
+  .cf-need span { border-color: var(--fl); background: var(--pan); } .cf-need label:hover span { background: var(--pan2); } .cf-need input:checked + span { background: var(--hi); color: var(--hi-tx); border-color: var(--hi); }
 </style>

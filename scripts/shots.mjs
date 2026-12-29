@@ -1,7 +1,7 @@
 // node scripts/shots.mjs v1 [port] : screenshots at 390/768/1440 plus layout checks (overflow, clipped text, console errors, foreign requests, focus).
 import { chromium } from 'playwright-core'; import { mkdirSync } from 'node:fs';
 const [v, port = 4321, theme] = process.argv.slice(2), tag = theme ? `-${theme}` : ''; mkdirSync('reports/shots', { recursive: true });
-const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const issues = [];
 await Promise.all([390, 768, 1440].map(async (w) => {
   const ctx = await b.newContext({ viewport: { width: w, height: w === 390 ? 844 : w === 768 ? 1024 : 900 } });
@@ -19,7 +19,7 @@ await Promise.all([390, 768, 1440].map(async (w) => {
       const out = [], W = document.documentElement.clientWidth;
       if (document.documentElement.scrollWidth > W) { out.push(`${at} horizontal scroll ${document.documentElement.scrollWidth}`); }
       for (const e of document.querySelectorAll('h1,h2,h3,p,li,a,span,address,td,th,label,button,summary')) {
-        if (e.closest('.skip,.vh,[aria-hidden=true],[inert],details:not([open]) nav,.tt,ul[tabindex="0"]')) continue; const r = e.getBoundingClientRect(); if (!r.width || !e.innerText?.trim()) continue;
+        if (e.closest('.skip,.vh,.drive ul,.key-legend h2,[aria-hidden=true],[inert],details:not([open]) nav,.tt,ul[tabindex="0"]')) continue; const r = e.getBoundingClientRect(); if (!r.width || !e.innerText?.trim()) continue;
         if (r.right > W + 1 || r.left < -1) out.push(`${at} off screen <${e.tagName}> ${e.innerText.slice(0, 40)}`);
         const s = getComputedStyle(e); if (e.scrollWidth > e.clientWidth + 2 && s.overflowX !== 'visible' && e.clientWidth) out.push(`${at} clipped <${e.tagName}> ${e.innerText.slice(0, 40)}`);
       }

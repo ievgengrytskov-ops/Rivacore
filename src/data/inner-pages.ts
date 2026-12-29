@@ -137,3 +137,6 @@ export const aboutPage = {
     ]
   }
 } as const;
+
+// Caption under decorative scenes.
+export const fieldsNote = 'Illustration, not survey data.';

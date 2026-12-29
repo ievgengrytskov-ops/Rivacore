@@ -1,0 +1,67 @@
+import { stage } from '../../lib/gl';
+// A cut through made-up ground. A radar cart crosses it and prints a profile; the lines behind the echoes appear, get marked on the surface and are measured.
+const { min, max, abs, sin, cos, hypot, exp, PI, floor } = Math;
+const clamp = (x: number, a = 0, b = 1) => min(b, max(a, x)), mix = (a: number, b: number, t: number) => a + (b - a) * t, ease = (t: number) => t * t * (3 - 2 * t), part = (r: number, a: number, b: number) => ease(clamp((r - a) / (b - a)));
+interface Line { x: number; d: number; r: number; c: string; name: string; }
+export async function initRadar(root: HTMLElement) {
+  const cv = root.querySelector('canvas')!, g = cv.getContext('2d'); if (!g) return;
+  const rows = [...root.querySelectorAll<HTMLElement>('li')], names = root.dataset.names!.split('|'), img = await createImageBitmap(await (await fetch(root.dataset.soil!)).blob());
+  const L: Line[] = [[0.17, 0.2, 0.017, '#ff4b55'], [0.325, 0.42, 0.024, '#ffd60a'], [0.485, 0.17, 0.02, '#ff9a1f'], [0.64, 0.55, 0.031, '#4fabf5'], [0.8, 0.72, 0.043, '#35c274']].map(([x, d, r, c], i) => ({ x, d, r, c, name: names[i] } as Line));
+  root.classList.add('live');
+  // the profile itself: a ringing pulse, bent into arcs by every buried line
+  const PW = 620, PH = 360, prof = document.createElement('canvas'); prof.width = PW; prof.height = PH;
+  let profile: ImageBitmap | undefined, bed: ImageBitmap | undefined; // kept as bitmaps: hidden canvases can lose their picture
+  const makeProfile = (aspect: number) => { const c = prof.getContext('2d', { willReadFrequently: true })!, im = c.createImageData(PW, PH), wave = (t: number) => (1 - 2 * t * t) * exp(-t * t); let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647) * 2 - 1;
+    for (let i = 0; i < PW; i++) { const x = i / PW, lay = [0.31 + 0.03 * sin(x * 9) + 0.012 * sin(x * 31), 0.6 + 0.045 * sin(x * 6 + 2) + 0.01 * sin(x * 40), 0.86 + 0.03 * sin(x * 11 + 4)];
+      for (let j = 0; j < PH; j++) { const y = j / PH; let v = wave((y - 0.018) * 60) * 1.6 + wave((y - 0.05) * 60) * -1.2 + wave((y - 0.083) * 60) * 0.7 + rnd() * 0.13 + 0.1 * sin(y * 150 + 3 * sin(x * 14 + y * 9)) * (1 - y);
+        for (const q of lay) v += wave((y - q) * 58) * 0.34 - wave((y - q - 0.028) * 58) * 0.24;
+        for (const l of L) { const dx = (x - l.x) * aspect * 1.05, h = hypot(l.d, dx), a = exp(-((dx / 0.3) ** 2)) * 1.35; if (a > 0.02) for (let k = 0; k < 4; k++) v += (k % 2 ? -1 : 1) * a * (1 - k * 0.2) * wave((y - h - k * 0.03) * 52); }
+        const o = clamp(0.44 + v * 0.42), n = (j * PW + i) * 4; im.data[n] = 246 * o + 9; im.data[n + 1] = 234 * o + 6; im.data[n + 2] = 214 * o + 4; im.data[n + 3] = 255; } }
+    c.putImageData(im, 0, 0); void createImageBitmap(prof).then((m) => { profile?.close(); profile = m; }); };
+  const back = document.createElement('canvas');
+  let W = 0, H = 0, S = 0, dpr = 1;
+  // ground seen from above, with perspective, then the cut face
+  const ground = () => { const b = back.getContext('2d', { willReadFrequently: true })!; back.width = cv.width; back.height = cv.height; b.scale(dpr, dpr); const iw = img.width, ih = img.height;
+    for (let y = 0; y < S; y += 1) { const zz = (q: number) => 1 / (0.42 + 0.58 * (q / S)), z = zz(y), sy = ih * 0.98 * (1 - (z - 1) / 1.4), sh = clamp(ih * 0.7 * (z - zz(y + 1)), 1.5, 9), dw = max(W, 1100) / 0.62 / z; for (let x = W / 2 - dw / 2 - dw * Math.ceil((W / 2 - dw / 2) / dw), k = 0; x < W; x += dw, k++) b.drawImage(img, 0, clamp(sy - sh, 0, ih - sh - 1), iw, sh, x, y, dw + 0.5, 1.3); }
+    b.globalCompositeOperation = 'color-dodge'; b.fillStyle = '#70685e'; b.fillRect(0, 0, W, S); b.globalCompositeOperation = 'source-over'; b.fillStyle = '#b59f8066'; b.fillRect(0, 0, W, S); b.globalCompositeOperation = 'source-over';
+    const lip = (x: number) => S + sin(x * 0.021) * 3 + sin(x * 0.067 + 1) * 2.4 + sin(x * 0.19) * 1.4; b.save(); b.beginPath(); b.moveTo(0, H); for (let x = 0; x <= W; x += 4) b.lineTo(x, lip(x)); b.lineTo(W, H); b.clip();
+    const k = max(W / iw, (H - S) / ih, 0.62), ox = (W - iw * k) / 2; b.drawImage(img, ox, S, iw * k, ih * k); const f = b.createLinearGradient(0, S, 0, H); f.addColorStop(0, '#0b060366'); f.addColorStop(0.04, '#0b060300'); f.addColorStop(0.45, '#0b060340'); f.addColorStop(1, '#0b0603c7'); b.fillStyle = f; b.fillRect(0, S - 5, W, H - S + 5); b.restore();
+    b.lineWidth = 2; b.strokeStyle = '#f7e2bd99'; b.beginPath(); for (let x = 0; x <= W; x += 4) b.lineTo(x, lip(x) - 1); b.stroke(); void createImageBitmap(back).then((m) => { bed?.close(); bed = m; }); };
+  let r = 0, act = -1, t = 0, mx = -1, my = 0, lx = 0, ly = 0, lamp = 0;
+  root.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const q = cv.getBoundingClientRect(); mx = e.clientX - q.left; my = e.clientY - q.top; }); root.addEventListener('pointerleave', () => (mx = -1));
+  const goTo = (i: number) => { const q = root.getBoundingClientRect(); scrollTo({ top: scrollY + q.top + (q.height - innerHeight) * [0.2, 0.45, 0.7, 0.96][i]! }); };
+  rows.forEach((li, i) => li.addEventListener('focusin', (e) => { if ((e.target as HTMLElement).matches(':focus-visible')) goTo(i); }));
+  const text = (s: string, x: number, y: number, size: number, align: CanvasTextAlign = 'center') => { g.font = `700 ${size}px 'Big Shoulders Variable', sans-serif`; g.textAlign = align; g.lineWidth = 5; g.strokeStyle = '#140c07d9'; g.fillStyle = '#fff'; g.strokeText(s, x, y); g.fillText(s, x, y); };
+  const cart = (x: number, y: number, s: number) => { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#00000059'; g.beginPath(); g.ellipse(2, 3, 62, 9, 0, 0, 7); g.fill(); g.lineCap = g.lineJoin = 'round';
+    g.strokeStyle = '#20262a'; g.lineWidth = 6; g.beginPath(); g.moveTo(-26, -24); g.lineTo(-62, -98); g.lineTo(-82, -101); g.moveTo(22, -24); g.lineTo(-48, -72); g.stroke(); g.fillStyle = '#e9edef'; g.fillRect(-42, -36, 80, 28); g.fillStyle = '#c3cbd0'; g.fillRect(-42, -16, 80, 8); g.fillStyle = '#20262a'; g.beginPath(); g.moveTo(-68, -92); g.lineTo(-40, -110); g.lineTo(-33, -99); g.lineTo(-61, -81); g.fill(); g.fillStyle = '#bfe3ff'; g.beginPath(); g.moveTo(-62, -92); g.lineTo(-42, -105); g.lineTo(-38, -99); g.lineTo(-58, -86); g.fill();
+    for (const w of [-32, 30]) { g.fillStyle = '#15191c'; g.beginPath(); g.arc(w, -13, 15, 0, 7); g.fill(); g.fillStyle = '#8b969d'; g.beginPath(); g.arc(w, -13, 6, 0, 7); g.fill(); } g.restore(); };
+  stage(root, (_, dt) => {
+    t += dt; const w = cv.clientWidth, h = cv.clientHeight, d = min(devicePixelRatio, 1.5), q = root.getBoundingClientRect(), goal = clamp(-q.top / max(1, q.height - h));
+    if (w < 2 || h < 2) return; if (w !== W || h !== H || d !== dpr || !S) { W = w; H = h; dpr = d; S = Math.round(min(H * 0.66, max(H * 0.42, root.querySelector<HTMLElement>('.rd-top')!.offsetHeight + (W < 760 ? 92 : 128)))); cv.width = Math.round(W * d); cv.height = Math.round(H * d); ground(); makeProfile(W / (H - S)); r = goal; }
+    r = mix(r, goal, 1 - exp(-dt * 7)); const now = r < 0.3 ? 0 : r < 0.52 ? 1 : r < 0.76 ? 2 : 3; if (now !== act) { act = now; rows.forEach((e, i) => e.toggleAttribute('data-on', i === now)); }
+    rows.forEach((e, i) => e.style.setProperty('--p', String(clamp((r - [0, 0.3, 0.52, 0.76][i]!) / [0.3, 0.22, 0.24, 0.2][i]!))));
+    const D = H - S, sx = mix(-0.02, 1.08, clamp(r / 0.28)) * W, big = min(W, D * 1.9), px = (l: Line) => l.x * W, py = (l: Line) => S + l.d * D, pr = (l: Line) => max(9, l.r * big);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); if (bed) g.drawImage(bed, 0, 0, W, H);
+    // profile
+    const seen = 1 - 0.8 * part(r, 0.3, 0.5) - 0.2 * part(r, 0.52, 0.7); if (profile && seen > 0.01 && sx > 0) { const cw = min(W, sx); g.globalAlpha = seen * 0.93; g.imageSmoothingEnabled = true; g.drawImage(profile, 0, 0, (cw / W) * PW, PH, 0, S + 4, cw, D - 4); g.globalAlpha = 1; }
+    if (sx < W * 1.05) { const f = g.createLinearGradient(sx - 90, 0, sx, 0); f.addColorStop(0, '#fff0'); f.addColorStop(1, '#ffffff80'); g.fillStyle = f; g.fillRect(sx - 90, S + 4, 90, D); g.fillStyle = '#fff'; g.fillRect(sx - 1.5, S, 3, D); g.lineWidth = 2; for (let k = 0; k < 6; k++) { const a = (t * 0.7 + k / 6) % 1; g.strokeStyle = `rgba(255,255,255,${0.6 * (1 - a)})`; g.beginPath(); g.arc(sx, S, a * D * 0.95, PI * 0.36, PI * 0.64); g.stroke(); } }
+    // pipes: a stub of every line comes out of the cut face
+    L.forEach((l, i) => { const a = part(r, 0.3 + i * 0.025, 0.4 + i * 0.025); if (a <= 0) return; const R = pr(l) * (0.6 + 0.4 * a), x = px(l), y = py(l), n = R * 2.3 * a, ex = x - n * 0.72, ey = y + n * 0.42; g.globalAlpha = min(1, a * 1.6);
+      g.fillStyle = '#080402b3'; g.beginPath(); g.ellipse(x + R * 0.25, y + R * 0.2, R * 1.42, R * 1.3, 0, 0, 7); g.fill(); g.lineCap = 'butt'; g.lineWidth = R * 2; const nx = 0.42 / 0.8335, ny = 0.72 / 0.8335, f = g.createLinearGradient(x - nx * R, y - ny * R, x + nx * R, y + ny * R); f.addColorStop(0, '#0009'); f.addColorStop(0.2, '#ffffff8c'); f.addColorStop(0.36, '#fff0'); f.addColorStop(0.62, '#0003'); f.addColorStop(1, '#000000d9');
+      for (const st of [l.c, f]) { g.strokeStyle = st; g.beginPath(); g.moveTo(x + 2, y - 1); g.lineTo(ex, ey); g.stroke(); } g.fillStyle = l.c; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = f; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.beginPath(); for (const st of [l.c, f]) { g.strokeStyle = st; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke(); }
+      g.fillStyle = l.c; g.beginPath(); g.arc(ex, ey, R, 0, 7); g.fill(); g.fillStyle = '#ffffff4d'; g.beginPath(); g.arc(ex, ey, R, 0, 7); g.fill(); const h2 = g.createRadialGradient(ex - R * 0.2, ey + R * 0.3, 0, ex, ey, R * 0.78); h2.addColorStop(0, '#2a211b'); h2.addColorStop(1, '#050302'); g.fillStyle = h2; g.beginPath(); g.arc(ex, ey, R * 0.76, 0, 7); g.fill();
+      const la = part(r, 0.38 + i * 0.02, 0.46 + i * 0.02); if (la > 0) { g.globalAlpha = la; const z = W < 760 ? 14 : clamp(W * 0.0145, 18, 27), wd = l.name.split(' '), ln = W < 760 || l.name.length > 18 ? wd.reduce<string[]>((o, v) => { const e = o[o.length - 1]; if (e !== undefined && (e + ' ' + v).length <= (W < 760 ? 9 : 14)) o[o.length - 1] = e + ' ' + v; else o.push(v); return o; }, []) : [l.name]; ln.forEach((s, k) => text(s, clamp((x + ex) / 2, 34, W - 40), ey + R + z * 1.25 + k * z * 1.05, z)); } g.globalAlpha = 1; });
+    // paint and flags on the surface
+    const vx = (x: number, u: number) => mix(x, W / 2 + (x - W / 2) * 0.44, u), vy = (u: number) => S - 3 - u * (S * 0.62);
+    L.forEach((l, i) => { const a = part(r, 0.53 + i * 0.022, 0.66 + i * 0.022); if (a <= 0) return; const x = px(l); g.fillStyle = l.c;
+      for (let k = 0; k < 7; k++) { const u0 = (k / 7) ** 1.15, u1 = ((k + 0.62) / 7) ** 1.15; if (u0 > a) break; const s0 = 1 - u0 * 0.62, s1 = 1 - u1 * 0.62, e = 6.5; g.globalAlpha = 0.92; g.beginPath(); g.moveTo(vx(x, u0) - e * s0, vy(u0)); g.lineTo(vx(x, u0) + e * s0, vy(u0)); g.lineTo(vx(x, u1) + e * s1, vy(u1)); g.lineTo(vx(x, u1) - e * s1, vy(u1)); g.fill(); } g.globalAlpha = 1;
+      const b = part(r, 0.6 + i * 0.02, 0.68 + i * 0.02); if (b > 0) { const u = 0.1, fx = vx(x, u) + 15, fy = vy(u), hh = (W < 760 ? 44 : 66) * b; g.fillStyle = '#0005'; g.beginPath(); g.ellipse(fx + 8, fy + 1, 13, 3, 0, 0, 7); g.fill(); g.strokeStyle = '#f4f4f4'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - hh); g.stroke(); const wv = sin(t * 3 + i) * 3, fw = W < 760 ? 22 : 34; g.fillStyle = l.c; g.beginPath(); g.moveTo(fx, fy - hh); g.quadraticCurveTo(fx + fw * 0.5, fy - hh - 3 + wv, fx + fw, fy - hh + 2 + wv); g.lineTo(fx + fw, fy - hh + fw * 0.62 + wv); g.quadraticCurveTo(fx + fw * 0.5, fy - hh + fw * 0.6 + wv, fx, fy - hh + fw * 0.58); g.fill(); } });
+    // depth of cover: from the surface to the top of the pipe
+    const c = part(r, 0.77, 0.92); if (c > 0) { g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 2.5; const pts = L.map((l) => [px(l) + pr(l) * 0.2, py(l) - pr(l)] as const);
+      pts.forEach(([x, y], i) => { const a = clamp(c * 1.8 - i * 0.18), e = mix(S + 8, y - 4, a); if (a <= 0) return; g.beginPath(); g.moveTo(x, S + 8); g.lineTo(x, e); g.moveTo(x - 17, S + 5); g.lineTo(x + 17, S + 5); g.moveTo(x - 17, y - 1); g.lineTo(x + 17, y - 1); g.stroke(); for (const [ay, sg] of [[S + 8, 1], [e, -1]] as const) { g.beginPath(); g.moveTo(x, ay); g.lineTo(x - 6, ay + 13 * sg); g.lineTo(x + 6, ay + 13 * sg); g.fill(); } });
+      g.setLineDash([3, 9]); g.lineCap = 'round'; g.lineWidth = 3; g.beginPath(); const n = floor(c * 60); for (let i = 0; i <= n; i++) { const x = (i / 60) * W; let j = 0; while (j < pts.length - 1 && pts[j + 1]![0] < x) j++; const a = pts[j]!, b = pts[min(j + 1, pts.length - 1)]!, u = b[0] === a[0] ? 0 : ease(clamp((x - a[0]) / (b[0] - a[0]))); g.lineTo(x, mix(a[1], b[1], u)); } g.stroke(); g.setLineDash([]); }
+    if (sx < W * 1.07) cart(sx, S - (W < 760 ? 6 : 10), W < 760 ? 0.62 : 0.95);
+    // a lamp in the pit follows the pointer
+    lamp = mix(lamp, mx >= 0 && my > S ? 1 : 0, 0.08); if (lamp > 0.02) { if (mx >= 0) { lx = lamp < 0.1 ? mx : mix(lx, mx, 0.16); ly = lamp < 0.1 ? my : mix(ly, my, 0.16); } const f = g.createRadialGradient(lx, ly, 0, lx, ly, 330); f.addColorStop(0, `rgba(170,138,100,${0.72 * lamp})`); f.addColorStop(1, 'rgba(0,0,0,0)'); g.save(); g.beginPath(); g.rect(0, S, W, D); g.clip(); g.globalCompositeOperation = 'color-dodge'; g.fillStyle = f; g.fillRect(lx - 330, ly - 330, 660, 660); g.restore(); }
+  });
+}

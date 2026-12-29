@@ -3,14 +3,14 @@ import Layout from './Layout.astro';
 import Photo from '../../components/Photo.astro';
 import CanadaMap from '../../components/CanadaMap.astro';
 import Logos from '../../components/Logos.astro';
-import { projects as p, gallery, clients } from '../../data/projects';
+import { projects as p, gallery, clients, pins } from '../../data/projects';
 ---
 <Layout page="projects">
   <div class="vw">
     <aside><h1>{p.h1}</h1><nav aria-label="Project list"><ol>{gallery.map((g, i) => g.title && <li><a href={`#p${i + 1}`}>{g.title}</a></li>)}</ol></nav></aside>
     <div class="fr">{gallery.map((g, i) => <figure id={`p${i + 1}`}><Photo id={g.photo} sizes="(max-width:900px) 100vw, 70vw" eager={i === 0} max={2000} />{g.title && <figcaption><h2>{g.title}</h2>{g.notes?.map((n) => <p>{n}</p>)}</figcaption>}</figure>)}</div>
   </div>
-  <section class="mp"><CanadaMap /></section>
+  <section class="mp"><CanadaMap points={pins} label={`Map of Canada with ${pins.length} Rivacore markers`} /></section>
   <section class="cl"><h2>{p.clientsTitle}</h2><Logos items={clients} /></section>
 </Layout>
 <script>

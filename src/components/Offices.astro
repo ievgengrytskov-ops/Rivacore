@@ -1,0 +1,18 @@
+---
+// Five offices on the map and as a list: pointing at an address lights its marker.
+import CanadaMap from './CanadaMap.astro';
+import { offices, mapLink } from '../data/site';
+interface Props { heading?: 'h2' | 'h3'; class?: string; }
+const { heading: H = 'h3', class: cls } = Astro.props;
+---
+<div class:list={['ofm', cls]}>
+  <CanadaMap points={offices.map((o) => o.at)} label={`Map of Canada with the five Rivacore offices: ${offices.map((o) => `${o.city}, ${o.region}`).join('; ')}`} />
+  <ul class="off">{offices.map((o) => <li><a href={mapLink(o)} rel="noopener"><H>{o.name}</H><address>{o.street}, <br />{o.city}, {o.region} {o.postal.replace(' ', '\u00a0')}</address><span class="vh"> on Google Maps</span></a></li>)}</ul>
+</div>
+<style is:global>
+  @layer shared {
+  .ofm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px clamp(30px, 6vw, 110px); align-items: center; } .off a { display: block; text-decoration: none; }
+  .ofm:has(li:nth-child(1) a:is(:hover, :focus-visible)) .cmap-pin:nth-of-type(1), .ofm:has(li:nth-child(2) a:is(:hover, :focus-visible)) .cmap-pin:nth-of-type(2), .ofm:has(li:nth-child(3) a:is(:hover, :focus-visible)) .cmap-pin:nth-of-type(3), .ofm:has(li:nth-child(4) a:is(:hover, :focus-visible)) .cmap-pin:nth-of-type(4), .ofm:has(li:nth-child(5) a:is(:hover, :focus-visible)) .cmap-pin:nth-of-type(5) { scale: 2.1; background: var(--map-pin, #225781); }
+  @media (max-width: 760px) { .ofm { grid-template-columns: minmax(0, 1fr); } }
+  }
+</style>

@@ -5,7 +5,8 @@ import Base from '../../layouts/Base.astro';
 import Logo from '../../components/Logo.astro';
 import Logos from '../../components/Logos.astro';
 import ThemeToggle from '../../components/ThemeToggle.astro';
-import { flatNav, offices, partners, form, pages, type PageKey } from '../../data/site';
+import Offices from '../../components/Offices.astro';
+import { flatNav, partners, form, pages, type PageKey } from '../../data/site';
 import { href, contactHref } from '../../lib/url';
 interface Props { page: PageKey; }
 const { page } = Astro.props;
@@ -28,6 +29,7 @@ const cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
       <dl class="tb-meta">
         <div><dt>Sheet</dt><dd>{pages[page].title.split(' | ')[page === 'home' ? 1 : 0]}</dd></div>
         <div><dt>Scale</dt><dd>Not to scale</dd></div>
+        <div data-zone hidden><dt>Zone</dt><dd></dd></div>
       </dl>
       <a class="btn" href={contactHref(b, page)}>{form.title}</a>
     </header>
@@ -36,13 +38,19 @@ const cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
       <main id="main"><slot /></main>
       <footer class="foot">
         <h2>Offices</h2>
-        <ul class="off">{offices.map((o) => <li><h3>{o.name}</h3><address>{o.street},<br />{o.city}, {o.region} {o.postal.replace(' ', '\u00a0')}</address></li>)}</ul>
+        <Offices />
         <Logos items={partners} class="partners" />
       </footer>
       <div class="ruler" aria-hidden="true">{cols.map((c) => <span>{c}</span>)}</div>
     </div>
   </div>
 </Base>
+<script>
+  // the title block names the part of the sheet under the pointer: a letter from the ruler, a number down the page
+  const z = document.querySelector<HTMLElement>('[data-zone]')!, dd = z.querySelector('dd')!, frame = document.querySelector<HTMLElement>('.frame')!, letters = [...document.querySelectorAll<HTMLElement>('.ruler span')];
+  let x = 0, y = 0; const put = () => { const r = frame.getBoundingClientRect(), i = Math.min(7, Math.max(0, Math.floor(((x - r.left) / r.width) * 8))), n = Math.max(1, Math.ceil((y - r.top) / (innerHeight / 2))); dd.textContent = `${'ABCDEFGH'[i]}${n}`; letters.forEach((e, k) => e.toggleAttribute('data-on', k % 8 === i)); };
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; z.hidden = false; x = e.clientX; y = e.clientY; put(); }, { passive: true }); addEventListener('scroll', () => { if (!z.hidden) put(); }, { passive: true });
+</script>
 <style is:global>
   :root { --paper: #f7f9f8; --ink: #10222e; --deep: #12304a; --blue: #225781; --hair: #b9c6cb; --tint: #dce8ef; --mono: 'Spline Sans Mono Variable', monospace; --btn: #225781; --alt: #10222e; --alt-tx: #fff; --field: #fff; --field-ln: #6d7f88; --map: #dce8ef; }
   /* night: the same sheet as a blueprint */
@@ -70,7 +78,7 @@ const cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   .tb > .btn { border: 0; min-height: 104px; font-size: 22px; letter-spacing: -.02em; }
   .ruler { display: flex; border-bottom: 1px solid var(--ink); font: 500 12px/22px var(--mono); }
   .ruler span { flex: 1; text-align: center; border-left: 1px solid var(--hair); }
-  .ruler span:first-child { border-left: 0; }
+  .ruler span:first-child { border-left: 0; } .ruler span[data-on] { background: var(--btn); color: #fff; } .tb-meta [hidden] { display: none; }
   .foot + .ruler { border: 0; border-top: 1px solid var(--ink); }
   .sec { padding: clamp(28px, 4vw, 60px); border-bottom: 1px solid var(--ink); }
   h1 { font-size: clamp(44px, 6vw, 100px); line-height: .95; letter-spacing: -.05em; font-weight: 600; text-wrap: balance; }
@@ -78,8 +86,9 @@ const cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   .prose p + p { margin-top: 1em; }
   .prose { max-width: 64ch; }
   .foot { padding: clamp(28px, 4vw, 60px); }
-  .off { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 24px 0 0; border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
-  .off li { padding: 14px 16px 18px; border: 1px solid var(--ink); border-width: 0 1px 1px 0; }
+  .ofm { margin-top: 10px; --map-land: var(--map); --map-pin: var(--blue); --map-pin-fill: var(--paper); } .off { border-top: 1px solid var(--ink); } .off li { border-bottom: 1px solid var(--ink); } .off a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 4px 20px; align-items: baseline; padding: 15px 8px; } .off a:hover { background: var(--tint); } .off br { display: none; }
+  .ppl { margin-top: 34px; } .ppl h3 { font: 500 15px/1.4 var(--mono); padding-bottom: 8px; } .ppl li { border-top: 1px solid var(--hair); } .ppl p span { font: 400 14.5px/1.5 var(--mono); }
+  .cf-need span { background: var(--field); border-color: var(--field-ln); } .cf-need label:hover span { background: var(--tint); } .cf-need input:checked + span { background: var(--btn); border-color: var(--btn); color: #fff; }
   .off h3 { font: 500 14px/1.5 var(--mono); color: var(--blue); }
   .off address { font-size: 15.5px; }
   .logos { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 48px; }

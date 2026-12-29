@@ -3,7 +3,7 @@ import Layout from './Layout.astro';
 import Photo from '../../components/Photo.astro';
 import CanadaMap from '../../components/CanadaMap.astro';
 import Logos from '../../components/Logos.astro';
-import { projects as p, gallery, clients } from '../../data/projects';
+import { projects as p, gallery, clients, pins } from '../../data/projects';
 import { form } from '../../data/site';
 ---
 <Layout page="projects">
@@ -12,7 +12,7 @@ import { form } from '../../data/site';
     {gallery.map((g, i) => <li><figure><Photo id={g.photo} sizes="(max-width:640px) 94vw, (max-width:1000px) 46vw, 410px" max={1080} eager={i < 2} />
       {g.title && <figcaption><h2>{g.title}</h2>{g.notes?.map((n) => <p>{n}</p>)}</figcaption>}</figure></li>)}
   </ul></section>
-  <section class="sec mapsec"><div class="w mg"><div><h2>{p.mapTitle}</h2><a class="btn" href="/v5/#contact">{form.title}</a></div><CanadaMap /></div></section>
+  <section class="sec mapsec"><div class="w mg"><div><h2>{p.mapTitle}</h2><a class="btn" href="/v5/#contact">{form.title}</a></div><CanadaMap points={pins} label={`Map of Canada with ${pins.length} Rivacore markers`} /></div></section>
   <section class="sec"><div class="w"><h2>{p.clientsTitle}</h2><Logos items={clients} class="cl" /></div></section>
 </Layout>
 <style>

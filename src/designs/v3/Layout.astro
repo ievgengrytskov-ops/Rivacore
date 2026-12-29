@@ -5,7 +5,8 @@ import Base from '../../layouts/Base.astro';
 import Logo from '../../components/Logo.astro';
 import Logos from '../../components/Logos.astro';
 import ThemeToggle from '../../components/ThemeToggle.astro';
-import { flatNav, offices, partners, form, type PageKey } from '../../data/site';
+import Offices from '../../components/Offices.astro';
+import { flatNav, partners, form, type PageKey } from '../../data/site';
 import { href, contactHref } from '../../lib/url';
 interface Props { page: PageKey; }
 const { page } = Astro.props;
@@ -21,7 +22,7 @@ const b = '/v3';
   </header>
   <main id="main"><slot /></main>
   <footer class="foot">
-    <ul class="off">{offices.map((o) => <li><h2>{o.name}</h2><address>{o.street},<br />{o.city}, {o.region} {o.postal.replace(' ', '\u00a0')}</address></li>)}</ul>
+    <Offices heading="h2" />
     <Logos items={partners} class="pt" />
   </footer>
 </Base>
@@ -47,7 +48,7 @@ const b = '/v3';
   .col { max-width: 760px; margin: 0 auto; padding: clamp(80px, 13vw, 200px) 22px; }
   .col.big { font: 400 clamp(23px, 2.3vw, 34px)/1.42 var(--serif); letter-spacing: -.01em; } .col p + p { margin-top: 1em; }
   .foot { background: var(--foot); color: #fff; padding: clamp(60px, 8vw, 120px) clamp(20px, 4vw, 64px) 0; --focus: #fff; }
-  .off { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 34px; } .off h2 { font-size: 25px; letter-spacing: -.01em; margin-bottom: 6px; } .off address { color: #c6d2da; font-size: 17px; }
+  .ofm { --map-land: #2c4355; --map-pin: #fff; --map-pin-fill: #225781; } .off a { padding: 15px 0; border-top: 1px solid #ffffff5e; } .off li:last-child a { border-bottom: 1px solid #ffffff5e; } .off h2 { font-size: 29px; letter-spacing: -.015em; } .off a:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; } .off address { color: #c6d2da; font-size: 17px; }
   .logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 30px 80px; } .logos img { width: auto; height: auto; max-height: 58px; max-width: 180px; }
   .pt { background: #fff; color: var(--night); margin: 70px calc(-1 * clamp(20px, 4vw, 64px)) 0; padding: 34px 22px; }
   .btn, .cf-send { display: inline-flex; align-items: center; min-height: 58px; padding: 0 34px; background: #fff; color: var(--night); font: 600 18px/1 'Hanken Grotesk Variable', sans-serif; text-decoration: none; border: 0; border-radius: 40px; }

@@ -9,20 +9,21 @@ import { home, services } from '../../data/home';
 import { gallery, projects } from '../../data/projects';
 import { site } from '../../data/site';
 import { href } from '../../lib/url';
-const glow = services.map((s) => `.key:has([data-l="${s.id}"]:is(:hover,:focus-visible)) [data-s="${s.id}"]{--l:#fff;--w:3.6;opacity:1}`).join('');
+import People from '../../components/People.astro';
+import { fieldsNote } from '../../data/inner-pages';
 const plates = (['pipeline-sunset', 'air-canada-park', 'mmtp', 'lynn-lake-1', 'graymont'] as const).map((id) => gallery.find((g) => g.photo === id)!);
 ---
 <Layout page="home">
   <Trace />
-  <section class="key">
+  <section class="key" data-key><div class="key-in">
     <div class="key-legend">
       <h2>Legend</h2>
       <ol>
-        {services.map((s, i) => <li><a href={href('/v1', s.page)} data-l={s.id}><span class="bubble">{i + 1}</span><h3>{s.name}</h3></a></li>)}
+        {services.map((s, i) => <li data-i={i}><a href={href('/v1', s.page)}><span class="bubble">{i + 1}</span><h3>{s.name}</h3></a></li>)}
       </ol>
     </div>
-    <div class="key-plan"><Plan /></div>
-  </section>
+    <div class="key-plan"><Plan /><canvas aria-hidden="true"></canvas><p class="key-n">{fieldsNote}</p></div>
+  </div></section>
   <section class="sec who">
     <h2>{home.who.title}</h2>
     <div class="prose">{home.who.text.map((t) => <p>{t}</p>)}</div>
@@ -33,19 +34,24 @@ const plates = (['pipeline-sunset', 'air-canada-park', 'mmtp', 'lynn-lake-1', 'g
   <section class="vid"><Video id="home" label="Rivacore video" /></section>
   <section class="sec contact" id="contact">
     <div><p class="call">{site.taglineLines.map((l) => <span>{l} </span>)}<span>{site.taglineCta}</span></p>
-      <Photo id="winter-field" sizes="(max-width:1020px) 92vw, 36vw" max={1500} class="wf" /></div>
+      <People page="home" /><Photo id="winter-field" sizes="(max-width:1020px) 92vw, 36vw" max={1500} class="wf" /></div>
     <ContactForm page="Home" />
   </section>
 </Layout>
-<style is:global set:html={glow}></style>
+<script>
+  import { near, onFirstMove } from '../../lib/gl';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelector('[data-key]')?.classList.add('live'); // the height is settled before anyone follows a link down the page
+  onFirstMove(() => near('[data-key]', async (el) => { const { initModel } = await import('./model'); initModel(el); }));
+</script>
 <style>
-  .key { display: grid; grid-template-columns: minmax(330px, 1fr) minmax(0, 1.75fr); background: var(--deep); color: #fff; border-bottom: 1px solid var(--ink); --focus: #fff; }
-  .key-plan { min-width: 0; display: grid; align-items: center; border-left: 1px solid #ffffff59; overflow: hidden; }
-  .key-legend { display: flex; flex-direction: column; } .key-legend h2 { padding: clamp(28px, 3vw, 48px) clamp(20px, 2.4vw, 40px) 22px; font-size: clamp(34px, 3.6vw, 60px); letter-spacing: -.04em; } .key-legend ol { flex: 1; display: grid; }
-  .key-legend a { display: flex; align-items: center; gap: 18px; padding: 12px clamp(20px, 2.4vw, 40px); height: 100%; min-height: 64px; text-decoration: none; border-top: 1px solid #ffffff4d; transition: background .2s, color .2s; }
+  .key { background: var(--deep); color: #fff; border-bottom: 1px solid var(--ink); --focus: #fff; } .key-in { display: grid; grid-template-columns: minmax(330px, 1fr) minmax(0, 1.9fr); }
+  .key-plan { position: relative; min-width: 0; display: grid; align-items: center; border-left: 1px solid #ffffff59; overflow: hidden; } canvas { display: none; } .key-n { position: absolute; right: 0; bottom: 0; padding: 7px 14px; font: 500 13px/1.4 var(--mono); background: var(--deep); }
+  .key.live { height: calc(100svh + 8 * 52vh); } .live .key-in { position: sticky; top: 18px; height: calc(100svh - 36px); } .live canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; } .live :global(.plan) { display: none; }
+  .key-legend { display: flex; flex-direction: column; min-height: 0; } .key-legend h2 { padding: clamp(18px, 3vh, 48px) clamp(20px, 2.4vw, 40px) clamp(12px, 2vh, 22px); font-size: clamp(34px, 3.6vw, 60px); letter-spacing: -.04em; } .key-legend ol { flex: 1; display: grid; min-height: 0; }
+  .key-legend a { position: relative; display: flex; align-items: center; gap: 18px; padding: 6px clamp(20px, 2.4vw, 40px); height: 100%; min-height: 44px; text-decoration: none; border-top: 1px solid #ffffff4d; transition: background .3s, color .3s; }
   .key-legend h3 { font-size: clamp(18px, 1.35vw, 22px); line-height: 1.25; font-weight: 500; letter-spacing: -.01em; }
   .key-legend .bubble { background: none; border-color: #fff; width: 34px; height: 34px; }
-  .key-legend a:is(:hover, :focus-visible) { background: #fff; color: #12304a; } .key-legend a:is(:hover, :focus-visible) .bubble { background: #225781; border-color: #225781; color: #fff; } .key-legend a:focus-visible { outline: 3px solid #225781; outline-offset: -6px; }
+  .key-legend :is([data-on] a, a:hover, a:focus-visible) { background: #fff; color: #12304a; } .key-legend :is([data-on] a, a:hover, a:focus-visible) .bubble { background: #225781; border-color: #225781; color: #fff; } .key-legend a:focus-visible { outline: 3px solid #225781; outline-offset: -6px; }
   .who { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 28px 40px; padding-block: clamp(56px, 8vw, 130px); } .who h2 { font-size: clamp(34px, 3.6vw, 60px); letter-spacing: -.04em; line-height: 1; }
   .who .prose { max-width: 62ch; font-size: 19px; } .who .prose p:first-child { font-size: clamp(25px, 2.5vw, 42px); line-height: 1.18; letter-spacing: -.025em; font-weight: 500; margin-bottom: 1em; text-wrap: pretty; }
   .full { border-bottom: 1px solid var(--ink); } .full :global(img) { width: 100%; max-height: 84vh; object-fit: cover; object-position: 50% 70%; }
@@ -54,8 +60,8 @@ const plates = (['pipeline-sunset', 'air-canada-park', 'mmtp', 'lynn-lake-1', 'g
   .reg li :global(img) { width: 100%; flex: 1; min-height: 0; object-fit: cover; aspect-ratio: 4/3; } .reg li:first-child :global(img) { aspect-ratio: auto; height: 100%; } .reg li:nth-child(4) :global(img) { aspect-ratio: 2.1; } .reg li:nth-child(5) :global(img) { aspect-ratio: auto; height: 0; } .reg p { padding: 14px 18px 16px; font: 500 16px/1.35 var(--mono); border-top: 1px solid var(--ink); }
   .vid :global(.video) { width: 100%; border-bottom: 1px solid var(--ink); }
   .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 48px; }
-  .call { font-size: clamp(30px, 3.2vw, 54px); line-height: 1.05; font-weight: 600; letter-spacing: -.04em; margin-bottom: 32px; } .call span { display: block; }
+  .call { font-size: clamp(27px, 2.15vw, 44px); line-height: 1.1; font-weight: 600; letter-spacing: -.04em; margin-bottom: 32px; } .call span { display: block; }
   .contact :global(.wf) { width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: 72% 50%; }
-  @media (max-width: 1200px) { .key { grid-template-columns: 1fr; } .key-plan { border: 0; border-top: 1px solid #ffffff59; } }
+  @media (max-width: 1020px) { .contact :global(.cf) { order: -1; } .key-in { grid-template-columns: minmax(0, 1fr); } .key-plan { order: -1; border: 0; border-bottom: 1px solid #ffffff59; } .live .key-in { top: 56px; height: calc(100svh - 56px); grid-template-rows: minmax(0, 1fr) auto; } .live .key-legend h2 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } .live .key-legend a { min-height: 38px; gap: 12px; padding: 3px 14px; } .live .key-legend h3 { font-size: 16px; } .live .bubble { width: 26px; height: 26px; font-size: 12px; } .key-n { left: 0; right: auto; font-size: 12px; } }
   @media (max-width: 760px) { .who, .contact { grid-template-columns: 1fr; } .reg ul { display: block; } .reg li, .reg li :global(img) { height: auto !important; } .reg li :global(img) { aspect-ratio: 3/2 !important; } }
 </style>

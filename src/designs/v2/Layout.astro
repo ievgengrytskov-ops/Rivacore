@@ -6,7 +6,8 @@ import Logo from '../../components/Logo.astro';
 import Logos from '../../components/Logos.astro';
 import ThemeToggle from '../../components/ThemeToggle.astro';
 import Soil from './Soil.astro';
-import { flatNav, offices, partners, form, type PageKey } from '../../data/site';
+import Offices from '../../components/Offices.astro';
+import { flatNav, partners, form, type PageKey } from '../../data/site';
 import { href, contactHref } from '../../lib/url';
 interface Props { page: PageKey; layers: { id: string; label: string }[]; }
 const { page, layers } = Astro.props;
@@ -25,7 +26,7 @@ const links = flatNav.map((n) => ({ ...n, url: href(b, n.page), cur: n.page === 
   <footer class="rock" id="offices"><Soil n={4} />
     <div class="in">
       <h2>Offices</h2>
-      <ul class="off">{offices.map((o) => <li><h3>{o.name}</h3><address>{o.street},<br />{o.city}, {o.region} {o.postal.replace(' ', '\u00a0')}</address></li>)}</ul>
+      <Offices />
       {page === 'projects' && <a class="btn" href={contactHref(b, page)}>{form.title}</a>}
     </div>
     <div class="pw"><Logos items={partners} /></div>
@@ -34,6 +35,8 @@ const links = flatNav.map((n) => ({ ...n, url: href(b, n.page), cur: n.page === 
 <script>
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.depth a')];
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.toggleAttribute('data-on', a.hash === `#${e.target.id}`)); }), { rootMargin: '-45% 0px -50% 0px' });
+  // a lamp in the pit: the ground around the pointer is lit
+  let lit: HTMLElement | undefined; document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const host = (e.target as Element).closest('.layer, .rock')?.querySelector<HTMLElement>(':scope > .soil') ?? undefined; if (lit !== host) lit?.classList.remove('lit'); lit = host; if (!host) return; const r = host.getBoundingClientRect(), l = host.querySelector<HTMLElement>('.lamp')!; host.classList.add('lit'); l.style.transform = `translate(${e.clientX - r.left}px,${e.clientY - r.top}px)`; }, { passive: true });
   links.forEach((a) => { const t = document.querySelector(a.hash); if (t) io.observe(t); });
 </script>
 <style is:global>
@@ -53,6 +56,7 @@ const links = flatNav.map((n) => ({ ...n, url: href(b, n.page), cur: n.page === 
   .depth a { display: flex; justify-content: flex-end; align-items: center; min-height: 46px; padding: 0 14px; font: 700 17px/1 var(--disp); text-decoration: none; color: #fff; background: #17100be0; border-right: 4px solid #a99482; }
   .depth a:hover, .depth a[data-on] { background: #fff; color: var(--dark); border-color: #fff; }
   .layer { position: relative; padding: clamp(110px, 12vw, 190px) clamp(20px, 11vw, 190px) clamp(130px, 14vw, 220px) calc(var(--gut) + 40px); margin-top: -64px; }
+  .lamp { position: absolute; z-index: 1; left: -420px; top: -420px; width: 840px; height: 840px; background: radial-gradient(closest-side, #b8946a 0, #6b5237 38%, #000 100%); mix-blend-mode: color-dodge; opacity: 0; transition: opacity .5s; pointer-events: none; } [data-theme=dark] .lit .lamp { opacity: .85; }
   .layer > :not(.soil), .rock > :not(.soil) { position: relative; }
   /* photo-real ground with a torn edge; the shadow falls on the layer above */
   .soil { position: absolute; inset: 0; --tear: polygon(0.0% 30px, 1.5% 20px, 3.5% 7px, 5.3% 4px, 6.3% 4px, 7.2% 4px, 8.2% 4px, 9.9% 14px, 11.0% 6px, 12.9% 19px, 14.8% 16px, 17.4% 4px, 19.7% 4px, 20.9% 4px, 22.3% 13px, 23.5% 16px, 25.5% 12px, 27.3% 4px, 28.3% 4px, 30.4% 4px, 31.8% 7px, 33.5% 4px, 35.8% 10px, 37.1% 12px, 38.9% 23px, 41.0% 17px, 43.6% 6px, 45.2% 13px, 46.3% 13px, 47.3% 18px, 49.5% 20px, 51.9% 15px, 54.0% 18px, 55.9% 16px, 58.2% 30px, 59.9% 34px, 60.9% 40px, 62.9% 55px, 65.2% 49px, 66.8% 54px, 67.7% 53px, 68.9% 41px, 69.9% 49px, 71.0% 42px, 72.6% 53px, 73.6% 51px, 75.4% 58px, 77.7% 58px, 79.1% 55px, 80.6% 58px, 83.1% 48px, 84.3% 39px, 85.6% 39px, 87.5% 32px, 88.4% 29px, 90.0% 31px, 92.5% 37px, 94.3% 41px, 96.3% 27px, 98.7% 36px, 100% 26px, 100% 100%, 0 100%); } .soil > div { position: absolute; inset: 0; overflow: hidden; clip-path: var(--tear); }
@@ -72,8 +76,10 @@ const links = flatNav.map((n) => ({ ...n, url: href(b, n.page), cur: n.page === 
   .cf-f span { font-weight: 600; }
   .rock { position: relative; z-index: 3; }
   .rock { margin-top: -64px; } .rock .in { padding: clamp(110px, 11vw, 180px) clamp(20px, 11vw, 190px) clamp(40px, 5vw, 70px) calc(var(--gut) + 40px); } .rock h2 { font-size: clamp(56px, 9vw, 168px); }
-  .off { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 26px; margin: 30px 0; }
-  .off h3 { font: 700 26px/1.2 var(--disp); margin-bottom: 4px; }
+  .ofm { margin: 0 0 30px; --map-land: var(--land); --map-pin: var(--pin); --map-pin-fill: var(--pinf); } .off a { display: block; padding: 16px 14px; margin: 0 -14px; border-top: 2px solid var(--line); } .off li:last-child a { border-bottom: 2px solid var(--line); } .off a:hover { background: var(--btn); color: var(--btn-tx); }
+  .off h3 { font: 700 28px/1.15 var(--disp); }
+  .ppl { background: var(--panel); padding: clamp(18px, 2vw, 32px); box-shadow: var(--sh); } .ppl h3 { font: 800 30px/1 var(--disp); margin-bottom: 8px; } .ppl li + li { border-top: 1px solid var(--line); }
+  .cf-need span { border-color: var(--fl); } .cf-need label:hover span { background: color-mix(in srgb, var(--btn) 18%, transparent); } .cf-need input:checked + span { background: var(--btn); color: var(--btn-tx); border-color: var(--btn); }
   .pw { background: #fff; color: var(--dark); padding: 30px clamp(20px, 4vw, 60px); }
   .logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px 64px; } .logos img { width: auto; height: auto; max-height: 56px; max-width: 170px; }
   @media (max-width: 1180px) { .nav { display: none; } .menu { display: block; }

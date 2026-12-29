@@ -3,7 +3,9 @@ import Layout from './Layout.astro';
 import Photo from '../../components/Photo.astro';
 import Compare from '../../components/Compare.astro';
 import ContactForm from '../../components/ContactForm.astro';
-import { locating as l, legend, legendTitle } from '../../data/locating';
+import People from '../../components/People.astro';
+import { locating as l, legend, legendTitle, type Utility } from '../../data/locating';
+const mark: Partial<Record<Utility, string>> = { electric: 'E', gas: 'G', comms: 'C', water: 'W', sewer: 'S' }; // letters drafters put into the line itself
 ---
 <Layout page="locating">
   <section class="sec top"><h1>{l.h1}</h1><div class="prose">{l.intro.map((t) => <p>{t}</p>)}</div></section>
@@ -14,7 +16,7 @@ import { locating as l, legend, legendTitle } from '../../data/locating';
         <h2>{s.title}</h2>
         <p class="body">{s.text}</p>
         <p class="lead">{s.lead}</p>
-        <ol>{s.items.map((it, k) => <li><span class="bubble">{k + 1}</span><h3>{it.text}</h3></li>)}</ol>
+        <ol>{s.items.map((it, k) => <li><span class="bubble">{k + 1}</span><h3>{it.text}</h3>{it.lines.length > 0 && <span class="lt" aria-hidden="true">{it.lines.map((u) => <i style={`--u:${legend.find((x) => x.id === u)!.colour}`} data-m={mark[u]}></i>)}</span>}</li>)}</ol>
       </div>
       <div class="fig">
         {i === 0 ? <Compare sizes="(max-width:1020px) 92vw, 40vw" /> : <>
@@ -23,7 +25,7 @@ import { locating as l, legend, legendTitle } from '../../data/locating';
       </div>
     </section>
   ))}
-  <section class="sec" id="contact"><ContactForm page="Utility Locating" /></section>
+  <section class="sec det" id="contact"><ContactForm page="Utility Locating" need="locate" /><People page="locating" /></section>
 </Layout>
 <style>
   .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 32px 48px; align-items: end; }
@@ -34,6 +36,7 @@ import { locating as l, legend, legendTitle } from '../../data/locating';
   .body { margin-top: 18px; } .lead { margin: 22px 0 8px; font-weight: 600; }
   ol li { display: flex; gap: 14px; align-items: center; padding: 11px 0; border-top: 1px solid var(--hair); }
   ol h3 { font-size: 17px; font-weight: 500; line-height: 1.35; }
+  .lt { margin-left: auto; display: grid; gap: 5px; flex: none; } .lt i { position: relative; display: block; width: clamp(80px, 9vw, 150px); height: 18px; background: linear-gradient(var(--u) 0 0) 50% / 100% 4px no-repeat; } .lt i::after { content: attr(data-m); position: absolute; left: 50%; top: 0; translate: -50% 0; padding: 0 7px; font: 600 14px/18px var(--mono); font-style: normal; background: var(--gap, var(--paper)); } .deep { --gap: var(--deep); }
   .fig { display: grid; gap: 16px; }
   .fig :global(.cmp-title) { font: 500 15px/1.5 var(--mono); margin-bottom: 8px; }
   .ul { border: 1px solid var(--ink); }

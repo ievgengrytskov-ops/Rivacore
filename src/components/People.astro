@@ -1,0 +1,17 @@
+---
+// The people who answer, next to the form. Each design styles .ppl itself.
+import { Image } from 'astro:assets';
+import { photo } from '../lib/photos';
+import { contacts } from '../data/contacts';
+import type { PageKey } from '../data/site';
+interface Props { page: PageKey; }
+---
+<div class="ppl"><h3>{contacts.title}</h3>
+  <ul>{contacts.of(Astro.props.page).map((m) => <li><Image src={photo(m.photo)} alt="" width={176} height={176} fit="cover" position="top" quality={60} />
+    <p><b>{m.name}</b><span>{m.role}</span><a href={`mailto:${m.email}`}>{m.email}</a></p></li>)}</ul></div>
+<style is:global>
+  @layer shared {
+  .ppl li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 18px; align-items: center; padding: 12px 0; } .ppl img { width: 76px; height: 76px; object-fit: cover; object-position: 50% 0; }
+  .ppl b, .ppl p span { display: block; } .ppl p { line-height: 1.4; margin: 0; } .ppl a { display: inline-block; padding: 3px 0; text-underline-offset: 4px; }
+  }
+</style>

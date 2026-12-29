@@ -5,6 +5,7 @@ import Soil from './Soil.astro';
 import Photo from '../../components/Photo.astro';
 import Compare from '../../components/Compare.astro';
 import ContactForm from '../../components/ContactForm.astro';
+import People from '../../components/People.astro';
 import { locating as l, legend, legendTitle, type Utility } from '../../data/locating';
 import { form } from '../../data/site';
 const cls: Partial<Record<Utility, string>> = { electric: 'e', gas: 'g', comms: 'c', water: 'wa', sewer: 's' };
@@ -28,7 +29,7 @@ const layers = [{ id: 'surface', label: 'Surface' }, { id: 'public', label: 'Pub
         </div>
       </section>
     ))}
-    <section class="layer" id="contact"><Soil n={3} /><div class="pan"><ContactForm page="Utility Locating" /></div></section>
+    <section class="layer" id="contact"><Soil n={3} /><div class="grid"><div class="pan"><ContactForm page="Utility Locating" need="locate" /></div><People page="locating" /></div></section>
   </div>
 </Layout>
 <style>

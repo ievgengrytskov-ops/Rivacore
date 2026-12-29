@@ -4,12 +4,12 @@ import Soil from './Soil.astro';
 import Photo from '../../components/Photo.astro';
 import CanadaMap from '../../components/CanadaMap.astro';
 import Logos from '../../components/Logos.astro';
-import { projects as p, gallery, clients } from '../../data/projects';
+import { projects as p, gallery, clients, pins } from '../../data/projects';
 const cut = [gallery.slice(0, 5), gallery.slice(5, 10), gallery.slice(10)];
 const layers = [{ id: 'surface', label: 'Surface' }, { id: 'l1', label: '1–5' }, { id: 'l2', label: '6–10' }, { id: 'l3', label: '11–15' }, { id: 'clients', label: p.clientsTitle }];
 ---
 <Layout page="projects" layers={layers}>
-  <section class="surface" id="surface"><h1>{p.h1}</h1><CanadaMap class="map" /></section>
+  <section class="surface" id="surface"><h1>{p.h1}</h1><CanadaMap points={pins} label={`Map of Canada with ${pins.length} Rivacore markers`} class="map" /></section>
   {cut.map((g, i) => (
     <section class="layer core" id={`l${i + 1}`}>
       <Soil n={([1, 2, 3] as const)[i]!} />

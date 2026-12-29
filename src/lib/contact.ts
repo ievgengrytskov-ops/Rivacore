@@ -1,15 +1,9 @@
-declare global { interface Window { __needs?: Record<string, string> } }
 const MIN_FILL_MS = 2500; // bots submit instantly, people do not
 export function initContact() {
   const forms = [...document.querySelectorAll<HTMLFormElement>('form[data-contact]')];
   const applyNeed = (need: string | null) => {
-    const label = need && window.__needs?.[need];
-    if (!label) return;
-    for (const f of forms) {
-      f.querySelector<HTMLInputElement>('[data-need]')!.value = label;
-      const line = f.querySelector<HTMLElement>('[data-need-line]')!;
-      line.textContent = label; line.hidden = false;
-    }
+    if (need !== 'survey' && need !== 'locate') return;
+    for (const f of forms) f.querySelector<HTMLInputElement>(`[data-need=${need}]`)!.checked = true;
     document.querySelectorAll<HTMLElement>('[data-pick]').forEach((a) => a.toggleAttribute('data-on', a.dataset.pick === need));
   };
   applyNeed(new URLSearchParams(location.search).get('need'));

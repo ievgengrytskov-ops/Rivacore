@@ -1,0 +1,35 @@
+---
+// The day ends at the form: a night sky with northern lights over a dark treeline. Drawn by the page, not a photo.
+const N = 180, rnd = (i: number) => { const s = Math.sin(i * 127.1) * 43758.5453; return s - Math.floor(s); };
+const trees = Array.from({ length: N + 1 }, (_, i) => { const x = (i / N) * 1600, near = 0.45 + 0.55 * Math.max(0, Math.sin(i * 0.071 + 1) * Math.sin(i * 0.023)), top = 60 - (8 + 34 * near * rnd(i)); return `L${x.toFixed(0)} ${(60 - 5 * near).toFixed(1)}L${(x + 3).toFixed(0)} ${top.toFixed(1)}L${(x + 6.4).toFixed(0)} ${(60 - 5 * near).toFixed(1)}`; }).join('');
+---
+<section class="night" id="contact" data-night><canvas aria-hidden="true"></canvas><div class="nt-in"><slot /></div>
+  <svg viewBox="0 0 1600 70" preserveAspectRatio="none" aria-hidden="true"><path d={`M0 70L0 55${trees}L1600 70Z`} /></svg></section>
+<script>
+  import { near, toolbox, stage } from '../../lib/gl';
+  near('[data-night]', async (el) => {
+    const cv = el.querySelector('canvas')!, t = toolbox(cv); if (!t) return; const { gl } = t;
+    await t.program(`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`, `#version 300 es
+precision highp float;uniform vec2 uR;uniform float uT,uH;out vec4 o;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 q=gl_FragCoord.xy/uR.x;float y=gl_FragCoord.y/uR.y,x=q.x*uR.x/uH;
+vec3 c=mix(vec3(.10,.19,.27),vec3(.022,.05,.09),smoothstep(0.,.75,y));
+vec2 s=gl_FragCoord.xy/uR.x*vec2(150.,150.),g=floor(s);float r=h(g);vec2 d=fract(s)-.5-.35*vec2(h(g+3.)-.5,h(g+7.)-.5);
+c+=step(.93,r)*smoothstep(.13,.0,length(d))*(.35+.65*h(g+1.))*(.7+.3*sin(uT*1.3+r*400.))*vec3(.8,.9,1.)*smoothstep(.06,.3,y);
+for(int i=0;i<3;i++){float k=float(i),b=.44+.15*k+.09*sin(x*1.5+k*2.1+uT*.06)+.09*(n(vec2(x*2.2+k*9.,uT*.09))-.5);float e=y-b,ray=n(vec2(x*30.+k*17.+uT*.25,uT*.13))*.6+n(vec2(x*9.-uT*.12,k))*.4;
+float a=smoothstep(-.012,.02,e)*exp(-max(e,0.)*(11.-7.*ray))*(.25+.95*ray)*(1.-.22*k)*smoothstep(.1,.7,n(vec2(x*.8+k*5.,uT*.05+k)));c+=a*mix(vec3(.10,.62,.40),vec3(.06,.26,.50),clamp(e*4.,0.,1.));}
+c=min(c,vec3(.14,.42,.36));c+=(h(gl_FragCoord.xy)-.5)/200.;o=vec4(c,1);}`);
+    let T = 40; el.classList.add('lit'); stage(el, (_, dt) => { T += dt; const [w, h] = t.fit(1.25, 900000); t.u('uR', w, h); t.u('uT', T); t.u('uH', h); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+  });
+</script>
+<style is:global>
+  .night { position: relative; color: #fff; background: linear-gradient(#060d17, #1a3145); --tx: #fff; --snow: var(--night); --btn2: #fff; --focus: #fff; overflow: hidden; }
+  .night canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s; } .night.lit canvas { opacity: 1; } .night svg { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(46px, 6vw, 96px); fill: var(--foot); }
+  .nt-in { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 60px clamp(40px, 9vw, 170px); align-items: start; max-width: 1500px; margin: 0 auto; padding: clamp(80px, 11vw, 180px) clamp(20px, 4vw, 64px) clamp(150px, 17vw, 280px); }
+  .night .cf-title { font-size: clamp(50px, 7.4vw, 124px); line-height: .92; } .night .cf-send { color: var(--night); } .night .cf-send:hover { background: #cfe3f2; color: var(--night); }
+  .cf-need span { border: 1.5px solid var(--tx) !important; border-radius: 40px; font-weight: 550; padding: 0 24px !important; } .cf-need label:hover span { background: #ffffff26; } .cf-need input:checked + span { background: var(--tx); color: var(--snow); }
+  .ppl h3 { font: 400 30px/1.2 var(--serif); letter-spacing: -.02em; margin-bottom: 14px; } .ppl li { grid-template-columns: 92px minmax(0, 1fr) !important; padding: 14px 0 !important; } .ppl img { width: 92px !important; height: 92px !important; border-radius: 50%; } .ppl b { font: 400 24px/1.25 var(--serif); }
+  @media (max-width: 900px) { .nt-in { grid-template-columns: minmax(0, 1fr); } }
+</style>
