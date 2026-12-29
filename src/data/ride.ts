@@ -22,6 +22,6 @@ export const blurb: Partial<Record<ServiceId, string>> = {
 };
 export const hud = {
   lat: 'Latitude', lon: 'Longitude', elev: 'Elevation', site: 'Site', wind: 'Wind', skip: 'Skip to services', sites: 'Sites', nearest: 'Nearest line', offset: 'Offset',
-  hints: { point: 'Click the ground to store a point', lens: 'Move over the road to see below it', scan: 'Keep scrolling to scan the terrain' },
+  hints: { point: 'Click the ground to store a point', lens: 'Move over the road to see below it', scan: 'Keep scrolling to scan the terrain', lamp: 'Move to light the ground', cloud: 'Move to look around' }, from: 'From',
   note: 'Illustration. Coordinates, weather and measurements are simulated.',
 };

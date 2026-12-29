@@ -87,7 +87,7 @@ def person(x,y,z,face,helmet=(.86,.86,.84)):
     for s in(-1,1): cyl(P(s*.105,-.12,1.40),P(s*.105,.11,1.40),.026,lime)
     el((0,.02,1.54),(.075,.085,.09),skin); el((0,.03,1.62),(.125,.155,.115),hat); o=ball(P(0,.055,1.605),(.150,.195,.018),hat); o.rotation_euler=(0,0,face); cyl(P(0,-.10,1.70),P(0,.15,1.70),.016,hat)
 def excavator(x,y,rz,house=.5):
-    ye=mat('cat',(.82,.42,.018),.38,0,.4,bump=.06,bscale=14,vary=.25); bk=mat('exb',(.025,.025,.026),.6,bump=.3,bscale=50); tr=mat('trk',(.10,.075,.055),.75,.4,bump=.5,bscale=40,vary=.5); gl=mat('glass2',(.015,.02,.025),.04,0,1.)
+    ye=mud('catm',(.74,.36,.016)); st=mud('bkt',(.10,.085,.07),.7,.38); bk=mat('exb',(.025,.025,.026),.6,bump=.3,bscale=50); tr=mat('trk',(.10,.075,.055),.75,.4,bump=.5,bscale=40,vary=.5); gl=mat('glass2',(.015,.02,.025),.04,0,1.)
     M=Matrix.Translation((x,y,0))@Matrix.Rotation(rz,4,'Z')
     def b(c,s,m,bev=.03,r=0,N=M,rx=0): v=N@Vector(c); q=N.to_euler().z+r; return box(v,s,m,bev,rz=q) if not rx else rot(v,s,m,bev,q,rx)
     def rot(v,s,m,bev,q,rx): o=box((0,0,0),s,m,bev); o.matrix_world=Matrix.Translation(v)@Matrix.Rotation(q,4,'Z')@Matrix.Rotation(rx,4,'X'); return o
@@ -100,16 +100,38 @@ def excavator(x,y,rz,house=.5):
     cyl(N@Vector((.95,-.35,1.95)),N@Vector((.95,-.35,2.35)),.06,bk); b((-.80,.42,2.05),(.92,1.62,1.35),bk,.10,N=N); b((-.80,.42,2.74),(.84,1.50,.05),ye,.05,N=N); b((-.80,.62,2.775),(.56,.62,.02),gl,.02,N=N); b((-.80,1.22,2.15),(.82,.10,1.0),gl,.04,N=N)
     for s in(-1,1): b((s*1.18,-.4,1.93),(.04,2.2,.04),bk,.01,N=N)
     b((.10,1.95,2.75),(.42,3.4,.55),ye,.08,N=N,rx=.42); b((.10,4.55,2.55),(.34,2.7,.42),ye,.07,N=N,rx=-.62); cyl(N@Vector((.10,1.0,2.7)),N@Vector((.10,2.6,3.65)),.07,mat('al2',(.62,.63,.65),.3,.9)); cyl(N@Vector((.10,3.0,3.72)),N@Vector((.10,4.2,3.35)),.065,mat('al2',(.62,.63,.65),.3,.9))
-    b((.10,5.75,1.15),(1.10,.80,.75),ye,.12,N=N,rx=-.3); 
-    for k in range(5): b((-.36+k*.23,6.22,1.0),(.09,.26,.09),tr,.02,N=N,rx=-.3)
+    # bucket: a curled shell with side plates and teeth, half in the ground
+    B=N@Matrix.Translation((.10,5.72,.72)); t=np.linspace(-.5,2.55,18); U,T=np.meshgrid(np.linspace(-.52,.52,12),t); grid('shell',U,.46*np.cos(T),.46*np.sin(T),[st]).matrix_world=B
+    for sx in(-1,1):
+        old=set(bpy.data.objects); cyl((sx*.52,0,0),(sx*.56,0,0),.46,st,n=40)
+        for o in set(bpy.data.objects)-old: o.matrix_world=B
+    for k in range(6): b((-.42+k*.208,6.24,.46),(.085,.30,.10),tr,.02,N=N,rx=-.35)
+    b((.10,5.40,1.45),(.36,.62,.18),st,.03,N=N,rx=-.5); cyl(N@Vector((.10,4.0,3.35)),N@Vector((.10,5.35,1.75)),.05,mat('al2',(.62,.63,.65),.3,.9))
+    for sx in(-.13,-.05,.05,.13): tube([N@Vector((.10+sx,.6,2.3)),N@Vector((.10+sx,1.4,3.05)),N@Vector((.10+sx,3.05,3.80)),N@Vector((.10+sx*1.2,3.7,3.62)),N@Vector((.10+sx,4.6,2.95))],.018,bk)
+    for sx in(-1,1): cyl(N@Vector((.10+sx*.32,.4,1.75)),N@Vector((.10+sx*.26,2.2,3.0)),.06,mat('al2',(.62,.63,.65),.3,.9)); tube([N@Vector((1.22*sx,-1.9,1.95)),N@Vector((1.22*sx,-1.9,2.35)),N@Vector((1.22*sx,.4,2.35)),N@Vector((1.22*sx,.4,1.95))],.018,bk)
+    b((-.05,-1.95,1.97),(1.5,.55,.05),bk,.02,N=N); b((.62,-2.0,1.98),(.5,.42,.08),st,.03,N=N); cyl(N@Vector((.8,-1.6,1.95)),N@Vector((.8,-1.6,2.45)),.075,st)
+def mud(name,color,rough=.42,metal=0.):
+    """paint that has worked for a season: scratches, dried mud, dust in the hollows"""
+    m=mat(name,color,rough,metal,.15 if not metal else 0,bump=.10,bscale=26); n=m.node_tree.nodes; L=m.node_tree.links; b=n['Principled BSDF']; g=n.new('ShaderNodeNewGeometry')
+    a=n.new('ShaderNodeTexNoise'); a.inputs['Scale'].default_value=2.6; a.inputs['Detail'].default_value=12; a.inputs['Roughness'].default_value=.68; L.new(g.outputs['Position'],a.inputs[0]); r=n.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.46; r.color_ramp.elements[1].position=.66; L.new(a.outputs[0],r.inputs[0])
+    x=n.new('ShaderNodeMix'); x.data_type='RGBA'; L.new(r.outputs[0],x.inputs[0]); x.inputs[6].default_value=(*color,1); x.inputs[7].default_value=(.26,.17,.10,1)
+    s2=n.new('ShaderNodeTexNoise'); s2.inputs['Scale'].default_value=34; s2.inputs['Detail'].default_value=6; L.new(g.outputs['Position'],s2.inputs[0]); r2=n.new('ShaderNodeValToRGB'); r2.color_ramp.elements[0].position=.63; r2.color_ramp.elements[1].position=.68; L.new(s2.outputs[0],r2.inputs[0]); y=n.new('ShaderNodeMix'); y.data_type='RGBA'; L.new(r2.outputs[0],y.inputs[0]); L.new(x.outputs[2],y.inputs[6]); y.inputs[7].default_value=(.13,.10,.08,1); L.new(y.outputs[2],b.inputs['Base Color'])
+    q=n.new('ShaderNodeMix'); q.data_type='FLOAT'; L.new(r.outputs[0],q.inputs[0]); q.inputs[2].default_value=rough; q.inputs[3].default_value=.9; L.new(q.outputs[0],b.inputs['Roughness']); return m
+def pipes3(x,y,rz):
+    """three concrete drain pipes on timber"""
+    c=con(); M=Matrix.Translation((x,y,0))@Matrix.Rotation(rz,4,'Z')
+    for k in range(3):
+        px=-1.0+k*1.0; t=np.linspace(0,2*np.pi,64); V=np.array([-1.5,-1.5,-1.5,1.32,1.32,1.5,1.5,1.5]); Rr=np.array([.33,.33,.44,.44,.40,.40,.33,.33]); U,T=np.meshgrid(np.arange(8),t); jy=.12*(k%2); o=grid('pipe',px+Rr[U]*np.cos(T),V[U]+jy,.54+Rr[U]*np.sin(T),[c]); o.matrix_world=M
+        t2,l2=np.meshgrid(t,np.linspace(-1.5,1.5,8)); grid('pipein',px+.33*np.cos(t2),l2+jy,.54+.33*np.sin(t2),[c]).matrix_world=M
+    for v in(-1.0,1.0): o=box((0,0,0),(3.3,.12,.10),wood(1),.01); o.matrix_world=M@Matrix.Translation((0,v,.06))
 def lumber(x,y,rz,nx=6,l=3.6,layers=3):
     for z in range(layers):
         for k in range(nx):
             if z==layers-1 and k in(0,4): continue
             j=R(-.10,.10); c,s=math.cos(rz),math.sin(rz); dx=(k-nx/2+.5)*.195; box((x+dx*c-j*s,y+dx*s+j*c,.12+z*.065),(.18,l+R(-.05,.05),.055),wood(random.randrange(3)),.006,rz=rz+R(-.012,.012))
     for k in(-1.2,1.2): box((x-k*math.sin(rz),y+k*math.cos(rz),.045),(nx*.21,.09,.09),wood(2),.006,rz=rz)
-def bars(x,y,rz,n=16,l=4.2,r=.013):
-    for k in range(n): dx=(k-n/2)*.034+R(-.01,.01); a=rz+R(-.012,.012); c,s=math.cos(rz),math.sin(rz); p=Vector((x+dx*c,y+dx*s,.09+R(0,.06))); d=Vector((-math.sin(a),math.cos(a),0))*l/2; o=R(-.15,.15)*d/l*2; cyl(p-d+o,p+d+o,r,steel(),n=8)
+def bars(x,y,rz,n=16,l=4.2,r=.013,z0=.09):
+    for k in range(n): dx=(k-n/2)*.034+R(-.01,.01); a=rz+R(-.012,.012); c,s=math.cos(rz),math.sin(rz); p=Vector((x+dx*c,y+dx*s,z0+R(0,.06))); d=Vector((-math.sin(a),math.cos(a),0))*l/2; o=R(-.15,.15)*d/l*2; cyl(p-d+o,p+d+o,r,steel(),n=8)
 def leaves(n,ok,z=.012):
     cols=[(.55,.10,.015),(.72,.22,.02),(.62,.33,.03),(.40,.06,.02),(.70,.42,.05)]; V=[];F=[[] for _ in cols]; out=[(0,-.5),(.10,-.20),(.36,-.30),(.30,-.12),(.55,.05),(.34,.10),(.40,.30),(.18,.24),(.0,.62),(-.18,.24),(-.40,.30),(-.34,.10),(-.55,.05),(-.30,-.12),(-.36,-.30),(-.10,-.20)]
     for _ in range(n):
@@ -120,4 +142,11 @@ def leaves(n,ok,z=.012):
         F[random.randrange(len(cols))]+=[(b,b+1+i,b+1+(i+1)%16) for i in range(16)]
     for c,f in zip(cols,F): obj('lv',V,f,mat('leaf%.2f'%c[0],c,.35,vary=.4,bscale=20))
 import importlib; exec(open(D+'kinds.py').read())
-render(f'plate-{kind}.png')
+
+if os.environ.get('LIST'):
+    bpy.context.view_layer.update()
+    for o in bpy.data.objects:
+        if o.type in('MESH','CURVE') and not o.hide_render:
+            c=[o.matrix_world@Vector(v) for v in o.bound_box]; x=[v.x for v in c]; y=[v.y for v in c]
+            if max(x)<.6 and min(x)>-.6 and max(y)<.6 and min(y)>-3.4: print('INFO: at origin',o.name,[round(v,2) for v in(min(x),max(x),min(y),max(y),max(v.z for v in c))],o.data.materials[0].name if o.data.materials else '')
+else: render(f'plate-{kind}.png')

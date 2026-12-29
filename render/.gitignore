@@ -2,5 +2,6 @@ blender/
 tex/
 mod/
 out/
+geo/
 *.txt
 __pycache__/

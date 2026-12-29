@@ -2,7 +2,10 @@ FL=(.10,.11,.10)
 if kind=='s1':   # construction, summer afternoon
     rut,c=rutf(); lane=ss(2.5,1.7,np.abs(X-c)+.8*(fbm(X*.7,Y*.7,4,2)-.45)); Z=fbm(X*.45,Y*.45,5,1)*.35+fbm(X*3,Y*3,4,4)*.05; Z=Z*(1-lane*.6)-.10*rut+.022*treads(rut,c)+.05*np.exp(-((np.abs(X-c)-1.18)/.13)**2)*(.5+noise(X*5,Y*5)); flat=ss(9.6,9.0,np.abs(X+7.6)+0)*0
     pit=((X>-10.4)&(X<-4.3)&(Y>8.6)); Z=np.where(pit,Z*.3-.05,Z)
-    a={'g':ss(.42,.62,fbm(X*.5,Y*.5,5,11)),'l':lane}; finish(Z,[layered('g',[('dirt_aerial_03',5.,.3,None,(1.0,.86,.70),.0),('aerial_ground_rock',4.4,1.1,'g',(.95,.80,.62),0),('gravel_ground_01',2.3,.4,'l',(.92,.74,.56),0)],bumpk=1.6)],a)
+    dig=np.hypot((X-4.15)/1.15,(Y-6.55)/1.35)+.35*(fbm(X*1.6,Y*1.6,4,51)-.5); hole=ss(1.05,.62,dig); Z=Z-1.05*hole-.12*hole*fbm(X*4,Y*4,4,52); rim=np.exp(-((dig-1.12)/.17)**2); Z=Z+.13*rim*fbm(X*5,Y*5,4,53)*1.6
+    hp=np.hypot((X-4.3)/1.45,(Y-2.7)/1.7)+.45*(fbm(X*1.3,Y*1.3,5,54)-.5); heap=ss(1.05,.05,hp); Z=Z+heap*(.95+.55*(fbm(X*2.6,Y*2.6,5,55)-.5))
+    sp=np.clip(hole+heap*1.6+rim*.8,0,1)
+    a={'g':ss(.42,.62,fbm(X*.5,Y*.5,5,11)),'l':lane,'sp':sp}; finish(Z,[layered('g',[('dirt_aerial_03',5.,.3,None,(1.0,.86,.70),.0),('aerial_ground_rock',4.4,1.1,'g',(.95,.80,.62),0),('gravel_ground_01',2.3,.4,'l',(.92,.74,.56),0),('excavated_soil_wall',2.6,.7,'sp',(.92,.68,.50),0)],bumpk=1.6)],a)
     rk=rocks(); scatter(rk,1100,.04,.15,lambda x,y:not(-9.9<x<-4.6 and y>9),Z); scatter(rk,110,.16,.42,lambda x,y:abs(x)>2.6 and not(-10<x<-4 and y>8.4) and not(x>5.6 and y>9),Z)
     # footing with rebar mat on the left
     box((-7.6,12.6,.18),(5.2,5.6,.5),con(),.02); box((-7.6,12.6,.42),(3.7,4.1,.12),mat('conc2',(.34,.33,.31),.9,bump=.4,bscale=18,vary=.4),.01)
@@ -10,10 +13,10 @@ if kind=='s1':   # construction, summer afternoon
     for k in range(14): cyl((-9.4,10.75+k*.285,.58),(-5.8,10.75+k*.285,.58),.012,steel(),n=8)
     for k in range(9): cyl((-5.35,10.1+k*.62,.4),(-5.35+R(-.03,.03),10.1+k*.62,1.25),.013,steel(),n=8)
     for s in(-1,1): box((-7.6,12.6+s*2.88,.25),(5.5,.05,.62),wood(0),.004); box((-7.6+s*2.68,12.6,.25),(.05,5.7,.62),wood(1),.004)
-    lumber(-5.3,3.9,.10); lumber(-7.6,2.6,-.35,5,3.0,2); bars(-4.2,6.6,-.55,14,3.6)
-    tripod(4.5,8.6,Z[int(11.9/stp),int(14.8/stp)]); person(4.92,7.95,.1,.62); excavator(8.4,3.3,.12,.75)
-    for x,y in((3.0,4.6),(3.0,12.4),(6.6,12.4),(5.2,6.2),(-3.1,1.0)): stake(x,y)
-    cone(2.9,15.2); lumber(6.4,15.2,1.35,6,3.2,3)
+    lumber(-5.2,5.2,.10); bars(-3.7,1.6,-.12,20,4.0,.017,.16); pipes3(-7.7,2.4,.22)
+    zz=lambda x,y: float(Z[int((y+3.3)/stp),int((x+10.3)/stp)]); tripod(3.55,9.55,zz(3.55,9.55)); person(3.98,8.92,zz(3.98,8.92),.62); person(6.7,9.3,zz(6.7,9.3),2.3,(.05,.20,.55)); cyl((6.35,9.62,0),(6.35,9.62,2.0),.016,mat('red2',(.62,.03,.02),.4)); cyl((6.35,9.62,1.5),(6.35,9.62,2.05),.03,mat('yel',(.86,.52,.012),.34)); excavator(8.55,2.7,.10,.78)
+    for x,y in((3.1,10.6),(3.1,14.2),(6.9,14.2),(6.9,10.6),(-3.0,3.4),(-2.9,8.6)): stake(x,y,zz(x,y))
+    cone(2.9,16.2); lumber(6.6,16.4,1.35,6,3.2,3); [cone(x,y,zz(x,y),1.1,rz=R(0,1.5)) for x,y in((2.55,5.1),(2.6,7.9),(5.75,7.7))]
     light(38,-64,4.3,(1,.86,.68),.9,(.30,.44,.72),.55,FL)
 if kind in('s2','under'):
     ln={'electric':lambda x,y: y-4.1-.35*np.sin(x*.5),'water':lambda x,y: y-11.3+x*.12,'comms':lambda x,y: y-7.6-.22*x,'gas':lambda x,y: x-2.75-.15*np.sin(y*.6),'sewer':lambda x,y: x+2.85+.1*np.sin(y*.4)}
@@ -81,24 +84,23 @@ if kind=='s4':   # pipeline right of way, blizzard, blue hour
     light(26,-62,1.7,(.66,.80,1),5,(.14,.26,.62),.85,(.05,.08,.18))
 if kind=='s5':   # transmission corridor, sunrise, melting snow
     rut,c=rutf(.86,.20,.14,9); lane=ss(2.1,1.3,np.abs(X-c)+.7*(fbm(X*.9,Y*.9,4,2)-.45)); mid=np.exp(-((X-c)/.34)**4)*lane; Z=(fbm(X*.35,Y*.35,5,1)-.5)*.5*(1-lane*.7)+fbm(X*4,Y*4,4,4)*.06-.11*rut+.02*treads(rut,c,.13); sn=ss(.60,.68,fbm(X*.55,Y*.55,6,41)-.12*lane); Z+=sn*.10
-    a={'l':lane*(1-mid*.8),'s':sn,'g':ss(.4,.62,fbm(X*.6,Y*.6,5,6))}; finish(Z,[layered('g',[('withered_grass',2.6,.3,None,(1.0,.88,.56),0),('forrest_ground_01',3.,1.2,'g',(1.0,.86,.52),0),('brown_mud_rocks_01',2.6,.2,'l',(1.05,.84,.62),0),('snow_02',3.,.4,'s',(.95,.97,1.),0)],bumpk=1.7)],a)
-    tr=gltf('fir_tree_01'); print('INFO: fir',[(o.name,tuple(round(v,1) for v in o.dimensions),len(o.data.polygons)) for o in tr]); [setattr(o,'hide_render',True) for o in tr]
-    for x,y,s in((-7.0,1.2,.62),(-8.8,4.6,.8),(-6.6,8.4,.7),(-9.0,11.4,.9),(-6.9,14.6,.66),(-9.3,17.2,.8),(-9.6,-1.6,.8),(9.4,-1.5,.6),(9.6,15.8,.62)):
+    a={'l':lane*(1-mid*.8),'s':sn,'g':ss(.4,.62,fbm(X*.6,Y*.6,5,6))}; finish(Z,[layered('g',[('withered_grass',2.6,.3,None,(1.0,.88,.56),0),('forrest_ground_01',3.,1.2,'g',(1.0,.86,.52),0),('brown_mud_rocks_01',2.6,.2,'l',(1.55,1.22,.92),0),('snow_02',3.,.4,'s',(.95,.97,1.),0)],bumpk=1.7)],a)
+    tr=gltf('fir_tree_01'); tint(tr,(1.6,1.5,1.0)); print('INFO: fir',[(o.name,tuple(round(v,1) for v in o.dimensions),len(o.data.polygons)) for o in tr]); [setattr(o,'hide_render',True) for o in tr]
+    for x,y,s in((-8.9,2.6,.74),(-9.6,-1.4,.82),(-7.4,-2.6,.6),(9.6,14.2,.70),(8.7,17.4,.62),(9.9,-1.6,.5)):
         o=random.choice(tr); b=o.bound_box; cx=[sum(v[i] for v in b)/8 for i in range(3)]; q=place(o,(0,0,0),0,1); q.matrix_world=Matrix.Translation((x,y,.1))@Matrix.Rotation(R(0,6.28),4,'Z')@Matrix.Scale(s,4)@Matrix.Translation((-o.matrix_world.translation.x,-o.matrix_world.translation.y,0))@o.matrix_world
     gr=gltf('grass_medium_01'); tint(gr,(3.6,2.6,1.1)); [setattr(o,'hide_render',True) for o in gr]; scatter(gr,1500,.22,.55,lambda x,y:(abs(x)>2.0) and sn[int((y+3.3)/stp),int((x+10.3)/stp)]<.3,Z,.1,0)
     # lattice tower standing outside the frame: only its long shadow and one footing are seen
-    gm=mat('galv',(.45,.47,.50),.45,.8); T0=Vector((-19.,16.5,0)); hh=30
+    gm=mat('galv',(.45,.47,.50),.45,.8); T0=Vector((-13.2,17.2,0)); hh=30
     def leg(sx,sy,h): w=2.9*(1-h/hh*.80); return T0+Vector((sx*w,sy*w,h))
     lv=[0,5,9.5,13.5,17,20,22.5,25,27.5,30]
     for sx in(-1,1):
         for sy in(-1,1): cyl(leg(sx,sy,0),leg(sx,sy,30),.10,gm,n=6)
     for a1,b1 in zip(lv,lv[1:]):
         for (p,q) in(((-1,-1),(1,-1)),((1,-1),(1,1)),((1,1),(-1,1)),((-1,1),(-1,-1))): cyl(leg(*p,a1),leg(*q,b1),.055,gm,n=6); cyl(leg(*q,a1),leg(*p,b1),.055,gm,n=6); cyl(leg(*p,b1),leg(*q,b1),.055,gm,n=6)
-    for h in(20,25): 
-        for s in(-1,1): cyl(T0+Vector((s*.6,0,h)),T0+Vector((s*6,0,h+1)),.07,gm,n=6); cyl(T0+Vector((s*.6,0,h+2)),T0+Vector((s*6,0,h+1)),.07,gm,n=6); cyl(T0+Vector((s*6,-60,h)),T0+Vector((s*6,60,h)),.045,mat('exb',(.025,.025,.026),.6),n=6)
-    for x,y in((6.9,3.2),(8.9,3.6),(7.2,12.6)): box((x,y,.30),(.95,.95,.7),con(),.05,rz=.3); box((x,y,.68),(.30,.30,.10),gm,.02,rz=.3); cyl((x,y,.7),(x+.25,y+.4,2.0),.075,gm,n=6)
+    zz=lambda x,y: float(Z[int((y+3.3)/stp),int((x+10.3)/stp)]); tripod(5.3,10.4,zz(5.3,10.4),True,.6)
+    for x,y in((3.0,2.2),(3.0,7.2),(3.0,12.6),(-3.0,4.6),(-3.0,14.9)): stake(x,y,zz(x,y),.95)
     rk=rocks(); scatter(rk,240,.04,.20,lambda x,y:abs(x)<3.0,Z); scatter(rk,16,.3,.7,lambda x,y:3<abs(x)<9,Z)
-    light(23,-62,5.6,(1,.64,.32),.6,(.24,.33,.55),.42,(.20,.12,.07))
+    light(27,-62,5.6,(1,.68,.38),.22,(.26,.36,.58),.62,(.20,.12,.07))
 if kind=='s6':   # golden grass, boulders, drone pad
     rut,c=rutf(.86,.22,.12,15); lane=ss(2.2,1.45,np.abs(X-c)+.6*(fbm(X*.9,Y*.9,4,2)-.45)); Z=(fbm(X*.3,Y*.3,5,7)-.5)*.9*(1-lane*.8)+fbm(X*4,Y*4,4,4)*.05-.07*rut
     pad=np.hypot(X-4.2,Y-9.4); fl=ss(1.6,1.0,pad); zp=float(Z[int(12.7/stp),int(14.5/stp)]); Z=Z*(1-fl)+zp*fl

@@ -30,7 +30,21 @@ const links = flatNav.map((n) => ({ label: n.label, url: href(b, n.page), cur: n
     <a class="btn" href={contactHref(b, page)}>{form.title}</a>
   </div>
 </Base>
+<script>
+  // photographs further down resolve out of scan points when they come into view
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'registerProperty' in CSS) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const el = e.target as HTMLElement; io.unobserve(el); el.classList.add('in'); setTimeout(() => el.classList.remove('pts', 'in'), 1500); }), { rootMargin: '0px 0px -14% 0px', threshold: 0.05 });
+    const first = new IntersectionObserver((es) => es.forEach((e) => { first.unobserve(e.target); if (!e.isIntersecting) { e.target.classList.add('pts'); io.observe(e.target); } })); // photos already on screen stay as they are
+    for (const el of document.querySelectorAll<HTMLElement>('main :is(.zone, .work, .film, .ct, .view2, .fr) img')) first.observe(el);
+  }
+</script>
 <style is:global>
+  @property --dot { syntax: '<length>'; inherits: false; initial-value: 8px; }
+  @media print { .pts { -webkit-mask: none !important; mask: none !important; } } .pts { --dot: 2.6px; -webkit-mask: radial-gradient(circle, #000 var(--dot), #0000 calc(var(--dot) + .7px)) 0 0 / 10px 10px; mask: radial-gradient(circle, #000 var(--dot), #0000 calc(var(--dot) + .7px)) 0 0 / 10px 10px; } .pts.in { --dot: 8px; transition: --dot 1.3s cubic-bezier(.3, 0, .3, 1); }
+  /* moving between pages: the bar stays, the page changes under it */
+  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } .bar { view-transition-name: bar; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; } }
+  /* how far down the page */
+  .bar::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--cy); transform: scaleX(0); transform-origin: 0 50%; } @supports (animation-timeline: scroll()) { .bar::before { animation: far linear both; animation-timeline: scroll(root); } } @keyframes far { to { transform: scaleX(1); } }
   :root { --bg: #091017; --pan: #111b25; --ln: #2a3a48; --tx: #e3ebef; --mut: #a3b5c1; --cy: #6cc3da; --hi: #d9e7c8; --focus: #d9e7c8; --disp: 'Saira Variable', sans-serif; --hi-tx: #0b151d; --hv: #fff; --hv-tx: #0b151d; --pan2: #1b2935; --fl: #71869a; --land: #1d3344; --pin: #d9e7c8; }
   [data-theme=light] { --bg: #f3f6f7; --pan: #fff; --ln: #bfccd4; --tx: #10222e; --mut: #465b68; --cy: #17627f; --hi: #225781; --focus: #225781; --hi-tx: #fff; --hv: #10222e; --hv-tx: #fff; --pan2: #e1e9ed; --fl: #6a7d89; --land: #c3d3dc; --pin: #225781; }
   html { background: var(--bg); scroll-padding-bottom: 80px; }

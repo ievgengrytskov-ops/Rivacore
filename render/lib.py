@@ -1,4 +1,4 @@
-import bpy, numpy as np, math, os, sys, random
+import bpy, numpy as np, math, os, sys, random, json
 from mathutils import Vector, Matrix
 D=os.path.dirname(os.path.abspath(__file__)).replace('\\','/')+'/'
 def reset():
@@ -82,5 +82,15 @@ def join_model(name):
     os_=gltf(name); return os_
 def place(o,loc,rz=0,s=1,tilt=(0,0)):
     n=bpy.data.objects.new(o.name+'i',o.data); n.matrix_world=Matrix.Translation(loc)@Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(tilt[0],4,'X')@Matrix.Rotation(tilt[1],4,'Y')@Matrix.Scale(s,4)@Matrix.LocRotScale(None,o.matrix_world.to_quaternion(),o.matrix_world.to_scale()); bpy.context.collection.objects.link(n); return n
+GEO=os.environ.get('GEO')
+def geo(p):
+    """shape instead of light: shading normal, world position and material number of every pixel, for relief, parallax and point clouds"""
+    sc=bpy.context.scene; c=sc.cycles; c.samples=int(os.environ.get('GEOSPP','6')); c.use_denoising=False; c.use_adaptive_sampling=False; c.max_bounces=0; vl=sc.view_layers[0]; vl.use_pass_normal=True; vl.use_pass_position=True; vl.use_pass_material_index=True
+    for i,m in enumerate(bpy.data.materials): m.pass_index=i
+    json.dump({m.pass_index:m.name for m in bpy.data.materials},open(D+'geo/'+p.replace('.png','.json'),'w'))
+    sc.use_nodes=True; t=sc.node_tree; t.nodes.clear(); r=t.nodes.new('CompositorNodeRLayers'); f=t.nodes.new('CompositorNodeOutputFile'); f.base_path=D+'geo/'; f.format.file_format='OPEN_EXR'; f.format.color_depth='32'; f.format.color_mode='RGBA'; f.file_slots.clear()
+    for k in('Normal','Position','IndexMA'): f.file_slots.new(p.replace('.png','-')+k+'-'); t.links.new(r.outputs[k],f.inputs[-1])
+    sc.render.filepath=D+'geo/tmp.png'; bpy.ops.render.render(write_still=True); print('SAVED geo',p)
 def render(p):
+    if GEO: return geo(p)
     bpy.context.scene.render.filepath=D+'out/'+p; bpy.ops.render.render(write_still=True); print('SAVED',p)
