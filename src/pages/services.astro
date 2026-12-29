@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Contact from '../sections/Contact.astro';
+import Fields from '../sections/Fields.astro';
+import Photo from '../components/Photo.astro';
+import { servicesPage as s } from '../data/inner-pages';
+---
+<Layout page="services" over>
+  <section class="hero"><Photo id="construction-survey" sizes="100vw" eager class="nodots" /><h1>{s.h1}</h1></section>
+  <section class="tx">{s.text.map((t) => <p>{t}</p>)}</section>
+  <Fields />
+  <Photo id="total-station" sizes="100vw" class="wide" />
+  <Contact page="services" />
+</Layout>
+<style>
+  .hero { position: relative; height: calc(100svh - 64px); min-height: 420px; overflow: hidden; background: #0b151d; color: #fff; } .hero :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 72%; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#070c1199, #070c1100 24%), linear-gradient(0deg, #070c11d9, #070c1100 52%); } h1 { position: absolute; z-index: 1; left: clamp(18px, 3vw, 44px); right: 18px; bottom: clamp(26px, 5vh, 60px); font-size: clamp(50px, 9vw, 170px); }
+  .tx { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 90px); align-items: end; padding: clamp(60px, 8vw, 130px) clamp(18px, 3vw, 44px); } .tx p { font-size: 18px; } .tx p:first-child { font: 500 clamp(24px, 2.5vw, 42px)/1.24 var(--disp); letter-spacing: -.012em; text-wrap: pretty; }
+  :global(.wide) { width: 100%; height: min(calc(100vh - 64px), 62vw); object-fit: cover; object-position: 50% 60%; }
+  @media (max-width: 900px) { .tx { grid-template-columns: minmax(0, 1fr); } :global(.wide) { height: 90vw; } .hero :global(img) { object-position: 68% 50%; } }
+</style>

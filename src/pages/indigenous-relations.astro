@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Contact from '../sections/Contact.astro';
+import Photo from '../components/Photo.astro';
+import { indigenousPage as d } from '../data/inner-pages';
+// "Community, Building": the comma stays in the text and is not drawn
+const rows = d.projects.map((p) => { const i = p.indexOf(', '); return { who: p.slice(0, i), what: p.slice(i + 2) }; });
+const [lead, ...rest] = d.text;
+---
+<Layout page="indigenous">
+  <section class="hd"><div><h1>{d.h1}</h1><p>{lead}</p></div><Photo id="panel-mmf" sizes="(max-width:900px) 100vw, 45vw" eager max={2048} /></section>
+  <section class="tx"><Photo class="nodots" id="panel-ccab-40" sizes="(max-width:900px) 100vw, 58vw" max={2048} /><div>{rest.map((t) => <p>{t}</p>)}</div></section>
+  <section class="np"><h2>{d.projectsTitle}</h2><ol>{rows.map((r) => <li><h3>{r.who}<span class="vh">, </span></h3><p>{r.what}</p></li>)}</ol></section>
+  <section class="fs"><Photo class="nodots" id="panel-forward-summit-1" sizes="(max-width:900px) 100vw, 50vw" max={2048} /><Photo class="nodots" id="panel-forward-summit-2" sizes="(max-width:900px) 200vw, 90vw" max={2048} /></section>
+  <Contact page="indigenous" />
+</Layout>
+<style>
+  .hd { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); min-height: calc(100svh - 64px); border-bottom: 1px solid var(--ln); } .hd > div { padding: clamp(120px, 11vw, 170px) clamp(18px, 4vw, 70px) clamp(40px, 5vw, 70px) clamp(18px, 3vw, 44px); align-self: end; } h1 { font-size: clamp(42px, 5.6vw, 92px); margin-bottom: 34px; } .hd p { font: 400 clamp(19px, 1.55vw, 24px)/1.5 var(--disp); max-width: 62ch; } .hd :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 44% 50%; }
+  .tx { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); border-bottom: 1px solid var(--ln); } .tx :global(img) { width: 100%; height: 100%; object-fit: cover; } .tx > div { padding: clamp(50px, 6vw, 100px) clamp(18px, 4vw, 70px); align-self: center; } .tx p { font-size: 18px; max-width: 60ch; } .tx p + p { margin-top: 1.3em; }
+  .np { padding: clamp(60px, 8vw, 120px) clamp(18px, 3vw, 44px); } h2 { font-size: clamp(40px, 5.4vw, 88px); font-weight: 650; line-height: .95; letter-spacing: -.025em; margin-bottom: clamp(26px, 3vw, 50px); }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px clamp(28px, 3.4vw, 56px); align-items: baseline; padding: clamp(16px, 1.7vw, 26px) 0; border-top: 1px solid var(--ln); } li:last-child { border-bottom: 1px solid var(--ln); } h3 { font-size: clamp(23px, 2.3vw, 38px); font-weight: 600; line-height: 1.12; letter-spacing: -.01em; overflow-wrap: anywhere; } li p { font: 400 clamp(18px, 1.5vw, 24px)/1.35 var(--disp); color: var(--mut); }
+  .fs { display: grid; grid-template-columns: 1.55fr 1fr; gap: 1px; background: var(--ln); overflow: hidden; } .fs :global(.pic) { display: block; overflow: hidden; height: clamp(230px, 34vw, 660px); } .fs :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* two neighbouring frames of one moment: the whole stage, then a closer look at the speakers */
+  .fs :global(.pic:last-child img) { transform: scale(2.1); transform-origin: 50% 78%; }
+  @media (max-width: 900px) { .hd, .tx, .fs, li { grid-template-columns: minmax(0, 1fr); } .hd { min-height: 0; } }
+</style>

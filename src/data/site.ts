@@ -1,3 +1,4 @@
+import type { PhotoId } from './photos';
 export const SITE_URL = 'https://www.rivacore.com';
 export const site = {
   name: 'Rivacore',
@@ -27,15 +28,22 @@ export const nav: NavItem[] = [
   { label: 'Indigenous', page: 'indigenous' },
   { label: 'About', page: 'about' },
 ];
+/** Photo for link previews in messengers and social networks. */
+export const ogPhoto: Record<PageKey, PhotoId> = { home: 'trucks', services: 'construction-survey', locating: 'red-river-locate', drone: 'drone-flight', projects: 'mmtp', indigenous: 'panel-mmf', about: 'trucks' };
+export const notFound = { title: 'Page not found', text: 'There is no page at this address.', back: 'Go to the home page' };
 export const flatNav: NavItem[] = nav.flatMap((n) => n.children ?? [n]);
 
-export const offices = [
-  { name: 'Head Office', street: 'Unit 1, 27016 Dugald Rd', city: 'Dugald', region: 'MB', postal: 'R0E 0K0' },
-  { name: 'Ontario Office', street: '25 Sorbonne Dr', city: 'Brampton', region: 'ON', postal: 'L6P 1Z3' },
-  { name: 'Alberta Office', street: '100 Anderson Rd SE', city: 'Calgary', region: 'AB', postal: 'T2J 3V1' },
-  { name: 'Saskatchewan Office', street: '609 Antler Ave', city: 'Gainsborough', region: 'SK', postal: 'S0C 0Z0' },
-  { name: 'British Columbia Office', street: '9512 259 Road', city: 'Fort St. John', region: 'BC', postal: 'V1J 8J9' },
+/** at: place on the map picture, worked out from its projection (Lambert, fitted to the province corners). */
+export const offices: { name: string; street: string; city: string; region: string; postal: string; at: [number, number] }[] = [
+  { name: 'Head Office', street: 'Unit 1, 27016 Dugald Rd', city: 'Dugald', region: 'MB', postal: 'R0E 0K0', at: [0.3067, 0.704] },
+  { name: 'Ontario Office', street: '25 Sorbonne Dr', city: 'Brampton', region: 'ON', postal: 'L6P 1Z3', at: [0.4889, 0.8049] },
+  { name: 'Alberta Office', street: '100 Anderson Rd SE', city: 'Calgary', region: 'AB', postal: 'T2J 3V1', at: [0.1509, 0.6458] },
+  { name: 'Saskatchewan Office', street: '609 Antler Ave', city: 'Gainsborough', region: 'SK', postal: 'S0C 0Z0', at: [0.2621, 0.7144] },
+  { name: 'British Columbia Office', street: '9512 259 Road', city: 'Fort St. John', region: 'BC', postal: 'V1J 8J9', at: [0.1226, 0.5167] },
 ];
+
+export const officesTitle = 'Offices';
+export const mapLink = (o: (typeof offices)[number]) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${o.street}, ${o.city}, ${o.region} ${o.postal}, Canada`)}`;
 
 export const partners = [
   { id: 'ccib', alt: 'Canadian Council for Indigenous Business (CCIB) logo' },
@@ -45,7 +53,7 @@ export const partners = [
 ];
 
 export const form = {
-  title: 'Contact us', submit: 'Submit',
+  title: 'Contact us', submit: 'Submit', need: 'What do you need?',
   fields: { first: 'First name', last: 'Last name', email: 'Email', company: 'Company name', message: 'Write a message' },
   sending: 'Sending…',
   success: 'Thank you. Your message has been sent.',

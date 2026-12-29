@@ -2,8 +2,6 @@
 export const photoAlt = {
   'trucks': 'Two white Rivacore pickup trucks with the blue compass logo on the doors, parked on a gravel lot by the trees',
   'dam-aerial': 'Dam and spillway seen straight down from the air, with bare rock on one side and brown water on the other',
-  'dam-plan': 'Line drawing of the same dam traced from the aerial photo, white water as open space and rock as contour-like lines',
-  'dam-plan-dark': 'Light lines on dark blue: the same dam traced from the aerial photo',
   'winter-field': 'Black and white photo of a surveyor carrying a receiver on a pole across a snowy field, a dog in the distance',
   'pipeline-sunset': 'Surveyor in a white hard hat holding a receiver pole beside a pipeline in the snow, under a pink and orange sunset',
   'air-canada-park': 'Surveyor in a hi-vis vest standing with a pole on a gravel site between downtown buildings',

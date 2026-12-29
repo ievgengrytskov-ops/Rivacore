@@ -1,19 +1,18 @@
 ---
-import { form as t, needs } from '../data/site';
-interface Props { page: string; heading?: string; }
-const { page, heading = 'h2' } = Astro.props;
-const H = heading as 'h2';
+import { form as t, needs, type Need } from '../data/site';
+interface Props { page: string; need?: Need; }
+const { page, need } = Astro.props;
+const choices = Object.entries(needs) as [Need, string][];
 const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
 const f = t.fields;
 ---
 <form class="cf" action="https://api.web3forms.com/submit" method="POST" data-contact data-ready={key ? 'yes' : 'no'}
   data-sending={t.sending} data-success={t.success} data-error={t.error} data-notready={t.notConfigured}>
-  <H class="cf-title">{t.title}</H>
-  <p class="cf-need" data-need-line hidden></p>
+  <h2 class="cf-title">{t.title}</h2>
+  <fieldset class="cf-need"><legend>{t.need}</legend>{choices.map(([k, v]) => <label><input type="radio" name="request" value={v} data-need={k} checked={k === need} /><span>{v}</span></label>)}</fieldset>
   <input type="hidden" name="access_key" value={key} />
   <input type="hidden" name="subject" value={`Website request (${page})`} />
   <input type="hidden" name="from_name" value="rivacore.com" />
-  <input type="hidden" name="request" value="" data-need />
   <input type="checkbox" name="botcheck" class="cf-trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
   <div class="cf-row">
     <label class="cf-f"><span>{f.first}*</span><input name="first_name" type="text" autocomplete="given-name" required /></label>
@@ -25,7 +24,6 @@ const f = t.fields;
   <button class="cf-send" type="submit">{t.submit}</button>
   <p class="cf-status" role="status" aria-live="polite" tabindex="-1"></p>
 </form>
-<script define:vars={{ needs }} is:inline>window.__needs = needs;</script>
 <script>
   import { initContact } from '../lib/contact';
   initContact();
@@ -33,7 +31,9 @@ const f = t.fields;
 <style is:global>
   @layer shared {
   .cf { display: grid; gap: 18px; }
-  .cf-title, .cf-need, .cf-status { margin: 0; }
+  .cf-title, .cf-status { margin: 0; }
+  .cf-need { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px; } .cf-need legend { padding: 0; margin-bottom: 6px; }
+  .cf-need label { position: relative; cursor: pointer; } .cf-need input { position: absolute; inset: 0; width: 100% !important; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .cf-need span { display: grid; place-items: center; min-height: 48px; padding: 0 20px; border: 1px solid currentColor; } .cf-need input:focus-visible + span { outline: 3px solid var(--focus, #225781); outline-offset: 3px; }
   .cf-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 18px; }
   .cf-f { display: grid; gap: 6px; min-width: 0; }
   .cf input:not([type=hidden]):not(.cf-trap), .cf textarea { width: 100%; min-width: 0; font: inherit; font-size: max(16px, 1em); color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 0; padding: 12px; }

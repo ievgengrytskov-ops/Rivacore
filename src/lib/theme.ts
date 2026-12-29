@@ -12,5 +12,5 @@ export function initTheme() {
     b.hidden = false;
     b.addEventListener('click', () => { if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(flip); else flip(); });
   }
-  sync();
+  requestAnimationFrame(() => setTimeout(sync)); // after the first layout, not in the middle of loading
 }

@@ -1,4 +1,4 @@
-// node scripts/lh.mjs quality|perf path... : Lighthouse mobile. "is-crawlable" is skipped: previews are noindex on purpose.
+// node scripts/lh.mjs quality|perf path... : Lighthouse mobile. "is-crawlable" is skipped: the test address is noindex on purpose.
 import lighthouse from 'lighthouse'; import { chromium } from 'playwright-core'; import { mkdirSync, writeFileSync } from 'node:fs';
 const [mode, ...raw] = process.argv.slice(2), paths = raw.map((p) => '/' + p), port = 9300 + (process.pid % 600); mkdirSync('reports/lh', { recursive: true });
 const b = await chromium.launch({ channel: 'chrome', args: [`--remote-debugging-port=${port}`] });

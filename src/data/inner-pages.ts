@@ -137,3 +137,10 @@ export const aboutPage = {
     ]
   }
 } as const;
+/** Areas that a project title or a page of this site plainly speaks about. The other areas get no link: nothing on the old site ties a project to them. */
+export const fieldLinks: Record<string, { page: 'projects' | 'drone'; text: string }> = {
+  'Transmission Line': { page: 'projects', text: 'The Manitoba-Minnesota Transmission Project (MMTP)' },
+  'Pipeline': { page: 'projects', text: 'Wolf Midstream Pipeline' },
+  'Drone & LiDAR Mapping': { page: 'drone', text: 'DJI Matrice 400' },
+};
+export const fieldsNote = 'Illustration, not survey data.';

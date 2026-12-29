@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Contact from '../sections/Contact.astro';
+import Photo from '../components/Photo.astro';
+import CanadaMap from '../components/CanadaMap.astro';
+import Logos from '../components/Logos.astro';
+import { projects as p, gallery, clients, pins } from '../data/projects';
+import { slug } from '../lib/url';
+// photos of the same project stand together; the two photos without a title keep their place
+const list: { title?: string; notes?: string[]; photos: (typeof gallery)[number]['photo'][] }[] = [];
+for (const g of gallery) {
+  const same = g.title && list.find((x) => x.title === g.title);
+  if (same) same.photos.push(g.photo); else list.push({ title: g.title, notes: g.notes, photos: [g.photo] });
+}
+---
+<Layout page="projects">
+  <div class="vw">
+    <aside><h1>{p.h1}</h1><nav aria-label="Project list"><ol>{list.map((g) => g.title && <li><a href={`#${slug(g.title)}`}>{g.title}</a></li>)}</ol></nav></aside>
+    <div class="fr">{list.map((g, i) => <figure id={g.title && slug(g.title)}>
+      {g.title && <figcaption><h2>{g.title}</h2>{g.notes?.map((n) => <p>{n}</p>)}</figcaption>}
+      <div class:list={['im', { two: g.photos.length > 1 }]}>{g.photos.map((id) => <Photo id={id} sizes="(max-width:900px) 100vw, 75vw" eager={i === 0} max={2000} />)}</div>
+    </figure>)}</div>
+  </div>
+  <section class="mp"><div><h2>{p.mapTitle}</h2></div><CanadaMap points={pins} label={`Map of Canada with ${pins.length} Rivacore markers`} /></section>
+  <section class="cl"><h2>{p.clientsTitle}</h2><Logos items={clients} /></section>
+  <Contact page="projects" />
+</Layout>
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('aside a')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => { const on = a.hash === `#${e.target.id}`; a.toggleAttribute('data-on', on); }); }), { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('.fr figure').forEach((f) => io.observe(f));
+</script>
+<style>
+  .vw { display: grid; grid-template-columns: minmax(290px, 1fr) 3fr; } aside { position: sticky; top: 0; align-self: start; height: calc(100vh - 64px); overflow: auto; padding: 100px 0 20px; border-right: 1px solid var(--ln); }
+  aside h1 { font-size: clamp(42px, 4.6vw, 74px); padding: 0 clamp(18px, 3vw, 44px) 26px; } aside a { display: block; padding: 12px clamp(18px, 3vw, 44px); text-decoration: none; font: 400 18px/1.3 var(--disp); border-left: 4px solid transparent; } aside a:hover { background: var(--pan); } aside a[data-on] { border-color: var(--cy); background: var(--pan); } aside a:focus-visible { outline-offset: -3px; }
+  figure { border-bottom: 1px solid var(--ln); scroll-margin-top: 0; }
+  figcaption { padding: clamp(34px, 4vw, 64px) clamp(18px, 2.4vw, 36px) 22px; } figcaption h2 { font-size: clamp(30px, 3.6vw, 60px); font-weight: 650; letter-spacing: -.025em; } figcaption p { color: var(--mut); font-size: 18px; } figcaption h2 + p { margin-top: 12px; }
+  .im { display: grid; gap: 1px; background: var(--ln); } .im :global(img) { width: 100%; height: min(calc(100vh - 200px), 56vw); object-fit: cover; }
+  .two { grid-template-columns: 3fr 2fr; }
+  .mp { display: grid; grid-template-columns: minmax(290px, 1fr) 3fr; align-items: center; border-bottom: 1px solid var(--ln); padding: clamp(50px, 6vw, 90px) 0; --map-land: var(--land); --map-pin: var(--pin); --map-pin-fill: #225781; } .mp > div:first-child { padding: 0 clamp(18px, 3vw, 44px); } .mp :global(.cmap) { width: min(100% - 60px, 900px); justify-self: center; }
+  .mp h2, .cl h2 { font-size: clamp(34px, 4.2vw, 70px); font-weight: 650; line-height: 1; letter-spacing: -.025em; }
+  .cl h2 { padding: 60px clamp(18px, 3vw, 44px) 28px; }
+  @media (max-width: 900px) { .vw, .mp { grid-template-columns: minmax(0, 1fr); } aside { position: static; height: auto; border-right: 0; } .im :global(img) { height: auto; max-height: 120vw; } .two { grid-template-columns: 1fr; } .mp { gap: 26px; } }
+</style>

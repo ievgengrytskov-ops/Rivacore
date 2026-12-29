@@ -1,4 +1,0 @@
-// Side-by-side overview: node scripts/sheet.mjs out.jpg height file[:width] ...
-import sharp from 'sharp'; const [out, H, ...fs] = process.argv.slice(2); let x = 0; const parts = [];
-for (const f of fs) { const [n, w] = f.split(':'); let im = sharp(`reports/shots/${n}.jpg`).resize({ width: +w }); const b = await im.toBuffer({ resolveWithObject: true }); const h = Math.min(+H, b.info.height); parts.push({ input: await sharp(b.data).extract({ left: 0, top: 0, width: b.info.width, height: h }).toBuffer(), left: x, top: 0 }); x += +w + 12; if (b.info.height > +H) { const h2 = Math.min(+H, b.info.height - +H); parts.push({ input: await sharp(b.data).extract({ left: 0, top: +H, width: b.info.width, height: h2 }).toBuffer(), left: x, top: 0 }); x += +w + 12; } }
-await sharp({ create: { width: x, height: +H, channels: 3, background: '#f0f' } }).composite(parts).jpeg({ quality: 82 }).toFile(`reports/${out}`);

@@ -1,29 +1,27 @@
 ---
 import { getImage } from 'astro:assets';
 import { photo } from '../lib/photos';
-import VoteBar from '../components/VoteBar.astro';
-import { site, SITE_URL, pages, offices, type PageKey } from '../data/site';
-interface Props { page: PageKey; preview?: boolean; bodyClass?: string; themeColor?: string; theme?: 'light' | 'dark'; }
-const { page, preview = false, bodyClass, themeColor = '#225781', theme = 'light' } = Astro.props;
-const design = Astro.url.pathname.match(/^\/(v\d)/)?.[1];
-const themeKey = `theme-${design ?? 'site'}`; // each preview remembers its own choice
-const p = pages[page];
+import { site, SITE_URL, pages, offices, ogPhoto, notFound, type PageKey } from '../data/site';
+/** page: which entry of the page list; "missing" is the 404 page. */
+interface Props { page: PageKey | 'missing'; themeColor?: string; theme?: 'light' | 'dark'; }
+const { page, themeColor = '#225781', theme = 'light' } = Astro.props;
+const missing = page === 'missing';
+const p = missing ? { path: '', title: `${notFound.title} | ${site.name}`, description: notFound.text } : pages[page];
 const url = p.path ? `${SITE_URL}/${p.path}` : `${SITE_URL}/`;
-const og = await getImage({ src: photo('trucks'), width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 78 });
+const og = await getImage({ src: photo(ogPhoto[missing ? 'home' : page]), width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 78 });
 const abs = (s: string) => new URL(s, SITE_URL).href;
 const addr = (o: (typeof offices)[number]) => ({ '@type': 'PostalAddress', streetAddress: o.street, addressLocality: o.city, addressRegion: o.region, postalCode: o.postal, addressCountry: 'CA' });
 const ld = { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: `${SITE_URL}/`, logo: abs('/apple-touch-icon.png'), description: pages.home.description,
   address: addr(offices[0]!), location: offices.map((o) => ({ '@type': 'Place', name: `${site.name} ${o.name}`, address: addr(o) })) };
 ---
 <!doctype html>
-<html lang="en-CA" data-theme={theme} data-theme-key={themeKey}>
+<html lang="en-CA" data-theme={theme} data-theme-key="theme">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{p.title}</title>
     <meta name="description" content={p.description} />
-    <link rel="canonical" href={url} />
-    {preview && <meta name="robots" content="noindex, nofollow" />}
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
     <meta name="google-site-verification" content={site.googleVerification} />
     <meta name="theme-color" content={themeColor} />
     <meta property="og:type" content="website" />
@@ -41,11 +39,9 @@ const ld = { '@context': 'https://schema.org', '@type': 'Organization', name: si
     <script is:inline>{ const d = document.documentElement; d.classList.add('js'); try { const t = localStorage.getItem(d.dataset.themeKey); if (t === 'light' || t === 'dark') d.dataset.theme = t; } catch {} }</script>
     <slot name="head" />
   </head>
-  <body class={bodyClass}>
+  <body>
     <a class="skip" href="#main">Skip to content</a>
-    {preview && design && <VoteBar design={design} place="top" />}
     <div class="site"><slot /></div>
-    {preview && design && <VoteBar design={design} place="bottom" />}
   </body>
 </html>
 <style is:global>
